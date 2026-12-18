@@ -63,7 +63,8 @@ class MainActivity : ComponentActivity() {
                 .put("transition", "crossfade"))
         }
         val result = JSONObject().put("title", topic).put("duration_target", seconds)
-            .put("generation_mode", "offline-template").put("scenes", scenes)
+            .put("generation_mode", if (scriptWords.isNotEmpty()) "creator-script" else "offline-template")
+            .put("script_preserved", scriptWords.isNotEmpty()).put("scenes", scenes)
         val out = File(getExternalFilesDir(null), "ivy-storyboard.json")
         out.writeText(result.toString(2))
         return out
