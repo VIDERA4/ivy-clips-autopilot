@@ -64,60 +64,31 @@ Python, Pillow, FFmpeg and eSpeak NG are open-source. GitHub-hosted Actions usag
 
 
 
-## Offline-first Android production roadmap
+## Android offline production (feature branch)
 
-**Product requirement:** the Android app must be able to create and save a complete MP4 without GitHub Actions, a cloud renderer, or an internet connection. GitHub is only for downloading app updates and optional model/assets packs.
+The active implementation branch is `feature/offline-scene-renderer`; its draft pull request is [#4](https://github.com/VIDERA4/ivy-clips-autopilot/pull/4).
 
-### Local Android pipeline (required implementation)
-1. Accept the topic, exact user narration script, and 60/75/90-second target.
-2. Generate a deterministic storyboard locally from the supplied script. Do not call Gemini or any network API in offline mode.
-3. Use Android's on-device TextToSpeech engine with an installed offline English voice. Check voice availability before rendering; never silently fall back to a network voice.
-4. Render animated stick-character scenes and procedural 3D-looking environments locally using Android graphics APIs. Reuse the scene data and timing model in `engine/storyboard.py` and `engine/render.py`; do not require Blender on the phone.
-5. Encode H.264 video and mux narration audio locally using Android MediaCodec and MediaMuxer.
-6. Save the MP4 under Movies/Ivy Clips and storyboard PNG under Pictures/Ivy Clips using MediaStore.
-7. Keep rendering in a foreground service with progress, cancellation, and recovery from app backgrounding or interruption.
-8. Verify the finished MP4 can be opened and played before reporting success.
+### Implemented in the Android branch
+- Local storyboard generation from the exact script entered by the user.
+- Local Android TextToSpeech voice-over, but only when an installed English (UK) voice is marked as not requiring a network connection.
+- Procedural 2D stickman scenes with camera motion and illustrated city, office, home, warehouse and studio backgrounds.
+- H.264 video-track encoding using Android MediaCodec.
+- PCM WAV to AAC conversion and MP4 audio/video muxing using Android MediaCodec, MediaExtractor and MediaMuxer.
+- Local MediaStore export to Movies/Ivy Clips and storyboard export to Pictures/Ivy Clips.
+- The Create Complete Video button is connected to the local production pipeline.
+- The Android manifest does not request the INTERNET permission, and the obsolete cloud VideoWorkflow class has been removed.
 
-### Offline acceptance tests
-- Enable airplane mode before opening the production screen.
-- Enter a topic and a complete narration script.
-- Produce 60, 75, and 90-second outputs without any network request.
-- Confirm the narration is derived from the supplied script, with no invented lines.
-- Confirm video duration, audio track, portrait dimensions, and successful playback.
-- Confirm both MP4 and storyboard appear in the public Gallery folders.
-- Confirm missing offline TTS voice data produces a clear setup message instead of a network request.
+### Build status
+GitHub Actions Build #27 completed successfully for commit `ffb2598` and produced a debug APK. The latest branch head also includes cleanup commits that remove the internet permission and obsolete cloud workflow, plus a bounded encoder drain loop; a fresh CI result for that exact latest head has not yet been confirmed.
 
-### Current implementation status
-The local storyboard JSON/PNG export exists. The current full MP4 path still dispatches GitHub Actions and is therefore online-only. The native Android video encoder, local TTS-to-audio pipeline, and offline scene renderer are not yet implemented. Do not label full video production as offline until the acceptance tests above pass.
-
-## Android one-tap production (feature branch)
-
-The Android app now has a topic field, a full voice-over script field, duration selection and a **Create Complete Video** action. On first use, connect a GitHub fine-grained personal access token with:
-- **Actions: Read and write**
-- **Contents: Read-only**
-
-The app encrypts the token using Android Keystore on the device. It sends the topic, exact supplied script and duration to the repository's GitHub Actions renderer, waits for the job, downloads the MP4 artifact and saves the video to **Movies/Ivy Clips**. It also saves a storyboard PNG to **Pictures/Ivy Clips**.
-
-The app needs an internet connection while the cloud render runs. The cloud workflow uses Blender-rendered low-poly 3D environment plates, animated 2D stick-character overlays, eSpeak NG synthesized British-English narration, FFmpeg and subtitles. Characters are 2D overlays rather than fully 3D rigged people; the voice is synthetic rather than a recorded human voice. Rendering is not performed offline on the Android device.
-
-This feature must be merged into `main` before the app can dispatch the workflow on `main`. After merging, install the newly built Android APK from the **Build Ivy Clips Android APK** GitHub Actions artifact.
+### Known limitations and required device tests
+- The current Android renderer creates procedural illustrated 2D backgrounds; it does not yet render Blender-quality 3D environments.
+- Offline narration requires a compatible English (UK) voice already installed on the device.
+- Verify the device's H.264 YUV input support, WAV compatibility, AAC output, audio/video timing, 60/75/90-second render stability and Gallery playback.
+- Run a complete airplane-mode test on a physical Android phone before describing the app as proven fully offline.
+- A successful Gradle build proves compilation and packaging only; it does not prove real-device video rendering or playback.
 
 ## YouTube publishing
 Not included by design. Uploading, OAuth permissions and channel integration will be developed separately after the video-generation pipeline is tested.
 
 
-## Offline mobile progress (December 2026)
-
-Implemented in the Android app:
-- Script-driven local storyboard JSON and PNG export to Pictures/Ivy Clips.
-- Scene narration is partitioned by word ranges so scene generation does not duplicate sentence fragments merely to fill the selected scene count.
-- Optional local voice-over generation through Android TextToSpeech. The app selects an installed English (UK) voice only when Android marks it as not requiring a network connection; otherwise it stops with an installation message.
-- Generated voice-over WAV files are exported to Music/Ivy Clips.
-
-Still not implemented:
-- Native Android MP4 rendering and muxing.
-- Local animated character/environment renderer.
-- Combining offline narration with the encoded video.
-- End-to-end airplane-mode validation on a physical Android phone.
-
-The existing complete-video button remains the cloud GitHub Actions workflow and requires internet access. The offline storyboard and offline voice-over are separate local features; they do not yet produce a finished MP4.
