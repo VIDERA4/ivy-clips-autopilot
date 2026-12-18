@@ -29,3 +29,15 @@ V5 is the next development stage of the existing Ivy Clips Autopilot project.
 - Do not alter V4 release configuration or credentials.
 - Run tests and APK builds against the V5 branch only.
 - Never claim an APK, render, test, or account-sharing behavior is complete until it has been built and verified.
+
+
+## Milestone 1 progress — Three.js browser loading
+
+Implementation changes are staged on `ivy-clips-v5/development`:
+- The local renderer server now serves explicit JavaScript/module and asset MIME types, rejects paths outside the engine directory, and reports missing files clearly.
+- Startup checks verify that the renderer HTML, entry module, scene module, motion module and installed Three.js module are reachable before Chromium starts.
+- The browser entry point exposes a readiness flag and a readable startup error instead of silently remaining unready.
+- The render runner now waits for either readiness or a startup error and fails on browser module-loading errors.
+- The Three.js CI workflow now includes the V5 development branch and supports manual dispatch.
+
+**Status:** implementation committed; automated browser smoke-render validation is still pending. Do not mark Milestone 1 complete until the V5 workflow has run successfully and its smoke-render artifact has been checked.
