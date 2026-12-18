@@ -1,6 +1,7 @@
 package com.ivyclips.mobile
 
 import android.content.ContentValues
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -301,6 +302,18 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().height(48.dp)
                             ) { Text("CREATE OFFLINE STORYBOARD") }
                             Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    try {
+                                        startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
+                                        status = "Opened Android speech voice-data installer. Choose an English (UK) voice and download its offline data if available."
+                                    } catch (e: Exception) {
+                                        status = "Android does not provide a speech-data installer on this device: " + e.message
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(44.dp)
+                            ) { Text("INSTALL / CHECK OFFLINE VOICE DATA") }
+                            Spacer(Modifier.height(8.dp))
                             OutlinedButton(
                                 enabled = !isProducing && !isVoiceoverProducing && script.isNotBlank(),
                                 onClick = {
