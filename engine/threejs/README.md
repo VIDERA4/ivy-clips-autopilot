@@ -6,11 +6,11 @@ A rebuilt Three.js scene runtime around the motion primitives already staged in 
 - `scene.js`: real Three.js scene graph, lighting, reusable environment geometry, cartoon character meshes, props, camera motion and frame updates.
 - `renderer.html` / `renderer.js`: deterministic browser entry point.
 - `render.mjs`: Playwright frame capture, per-scene narration generation, FFmpeg muxing, per-scene preview contact sheet and automated QA gate.
-- `timing.py`: audio-first timeline from measured WAV durations; narration is not truncated to fit storyboard estimates.
+- `timing.py`: frame-accurate, audio-first timeline from measured WAV durations; scene boundaries use contiguous whole-frame indices and matching 48 kHz audio-sample boundaries. Narration is never truncated to fit storyboard estimates.
 - `contact_sheet.py`: labelled visual previews, one representative frame per scene.
 - `qa.py`: validates storyboard fields, rendered frame assets, MP4 dimensions, codecs, duration and audio presence.
 - `motion.js`: easing, camera spline, idle, blink and walk helpers.
-- `motion.test.js` and `../../tests/test_threejs_pipeline.py`: deterministic motion, audio timing and QA tests.
+- `motion.test.js` and `../../tests/test_threejs_pipeline.py`: deterministic motion, frame/audio synchronization, invalid-timing guards and QA regression tests.
 
 ## Run locally
 Requirements: Node 20+, Python 3.11+, FFmpeg/ffprobe, eSpeak NG.
