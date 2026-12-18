@@ -16,6 +16,11 @@ on:
         default: "60"
         type: choice
         options: ["60","75","90"]
+      reference_image:
+        description: Optional uploaded image path in the repository; it changes the renderer style profile
+        required: false
+        default: ""
+        type: string
       style_profile:
         description: Visual style profile
         required: true
@@ -63,10 +68,14 @@ jobs:
           SCRIPT: ${{ inputs.script }}
           DURATION: ${{ inputs.duration }}
           STYLE_PROFILE: ${{ inputs.style_profile }}
+          REFERENCE_IMAGE: ${{ inputs.reference_image }}
         run: |
           mkdir -p dist
           printf "%s" "$SCRIPT" > dist/voiceover-script.txt
           python -m engine.v4_storyboard --topic "$TOPIC" --script-file dist/voiceover-script.txt --duration "$DURATION" --style-profile "$STYLE_PROFILE" --output dist/storyboard-v4.json
+          if [[ -n "$REFERENCE_IMAGE" ]]; then
+            python -c 'import json,os; p="dist/storyboard-v4.json"; d=json.load(open(p)); d["reference_image"]=os.environ["REFERENCE_IMAGE"]; json.dump(d,open(p,"w"),indent=2)'
+          fi
       - name: Render reference-driven V4 MP4
         env:
           DURATION: ${{ inputs.duration }}
