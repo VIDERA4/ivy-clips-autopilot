@@ -1,800 +1,805 @@
 {
   "schema_version": 1,
   "source": "Uploaded cartoon-short-kit/LIBRARY/environment_library.md",
-  "count": 132,
-  "source_index_note": "The uploaded source defines 133 ENV entries; this first app catalogue includes 133 named scene profiles when completed from the original index.",
+  "count": 133,
   "environments": [
     {
       "id": "ENV_001",
       "name": "Executive Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_002",
       "name": "Open-Plan Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_003",
       "name": "Startup Workspace",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_004",
       "name": "Boardroom",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_005",
       "name": "Conference Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_006",
       "name": "Reception Lobby",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_007",
       "name": "Glass Office Corridor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_008",
-      "name": "CEO Private Office",
+      "name": "Ceo Private Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_009",
       "name": "Accounting Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_010",
-      "name": "Bank Branch",
+      "name": "Meeting Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_011",
-      "name": "Trading Floor",
+      "name": "Cubicle Floor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_012",
-      "name": "Investment Firm",
+      "name": "Office Break Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_013",
-      "name": "Fintech Office",
+      "name": "Corporate Atrium",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_014",
-      "name": "Data Centre",
+      "name": "Small Business Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_015",
-      "name": "Server Room",
+      "name": "Office Elevator Lobby",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_016",
-      "name": "Technology Lab",
+      "name": "Bank Lobby",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_017",
-      "name": "Research Laboratory",
+      "name": "Bank Teller Area",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_018",
-      "name": "University Classroom",
+      "name": "Private Banking Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_019",
-      "name": "School Corridor",
+      "name": "Trading Floor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_020",
-      "name": "Library",
+      "name": "Financial Advisory Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_021",
-      "name": "Hospital Reception",
+      "name": "Atm Vestibule",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_022",
-      "name": "Doctor's Office",
+      "name": "Stock Exchange Hall",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_023",
-      "name": "Operating Theatre",
+      "name": "Vault Exterior",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_024",
-      "name": "Police Station",
+      "name": "Loan Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_025",
-      "name": "Fire Station",
+      "name": "Cash Counting Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_026",
-      "name": "Courtroom",
+      "name": "Modern Living Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_027",
-      "name": "Law Office",
+      "name": "Small Apartment",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_028",
-      "name": "Newsroom",
+      "name": "Luxury Lounge",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_029",
-      "name": "TV Studio",
+      "name": "Bedroom",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_030",
-      "name": "Restaurant Kitchen",
+      "name": "Kitchen",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_031",
-      "name": "Restaurant Dining Room",
+      "name": "Dining Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_032",
-      "name": "Coffee Shop",
+      "name": "Home Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_033",
-      "name": "Retail Store",
+      "name": "Hallway",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_034",
-      "name": "Supermarket",
+      "name": "Garage",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_035",
-      "name": "Shopping Mall",
+      "name": "Balcony",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_036",
-      "name": "Warehouse",
+      "name": "Family Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_037",
-      "name": "Factory Floor",
+      "name": "Basement",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_038",
-      "name": "Construction Site",
+      "name": "Attic",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_039",
-      "name": "Workshop",
+      "name": "Front Porch",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_040",
-      "name": "Garage",
+      "name": "Bathroom",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_041",
-      "name": "Airport Terminal",
+      "name": "Downtown Avenue",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_042",
-      "name": "Train Station",
+      "name": "Quiet Suburban Street",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_043",
-      "name": "Railway Platform",
+      "name": "Busy Intersection",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_044",
-      "name": "Bus Station",
+      "name": "Alley",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_045",
-      "name": "City Street",
+      "name": "Parking Lot",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_046",
-      "name": "Downtown Avenue",
+      "name": "City Park",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_047",
-      "name": "Residential Street",
+      "name": "Bus Stop",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_048",
-      "name": "Suburban Home",
+      "name": "Train Platform",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_049",
-      "name": "Living Room",
+      "name": "Pedestrian Bridge",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_050",
-      "name": "Bedroom",
+      "name": "Rooftop",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_051",
-      "name": "Kitchen",
+      "name": "Construction Site",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_052",
-      "name": "Dining Room",
+      "name": "City Plaza",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_053",
-      "name": "Garden",
+      "name": "Night Street",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_054",
-      "name": "Backyard",
+      "name": "Market Street",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_055",
-      "name": "Park",
+      "name": "Residential Block",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_056",
-      "name": "Playground",
+      "name": "Supermarket Aisle",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_057",
-      "name": "Sports Stadium",
+      "name": "Checkout Counter",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_058",
-      "name": "Football Pitch",
+      "name": "Shopping Mall",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_059",
-      "name": "Basketball Court",
+      "name": "Electronics Shop",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_060",
-      "name": "Gym",
+      "name": "Clothing Store",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_061",
-      "name": "Swimming Pool",
+      "name": "Restaurant Dining Area",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_062",
-      "name": "Beach",
+      "name": "Cafe",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_063",
-      "name": "Harbour",
+      "name": "Food Court",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_064",
-      "name": "Seaside Town",
+      "name": "Bakery",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_065",
-      "name": "Mountain Road",
+      "name": "Corner Shop",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_066",
-      "name": "Forest Path",
+      "name": "Classroom",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_067",
-      "name": "Desert",
+      "name": "Lecture Hall",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_068",
-      "name": "Canyon",
+      "name": "School Corridor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_069",
-      "name": "Waterfall",
+      "name": "Library",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_070",
-      "name": "Riverbank",
+      "name": "Computer Lab",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_071",
-      "name": "Lake Shore",
+      "name": "Campus Courtyard",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_072",
-      "name": "Countryside",
+      "name": "Science Lab",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_073",
-      "name": "Farm",
+      "name": "School Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_074",
-      "name": "Village Street",
+      "name": "Gymnasium",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_075",
-      "name": "Traditional Village Square",
+      "name": "Study Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_076",
-      "name": "Modern City Skyline",
+      "name": "Clinic Reception",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_077",
-      "name": "Rooftop",
+      "name": "Hospital Corridor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_078",
-      "name": "Bridge",
+      "name": "Doctor Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_079",
-      "name": "Tunnel",
+      "name": "Waiting Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_080",
-      "name": "Underground Station",
+      "name": "Pharmacy Interior",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_081",
-      "name": "Parking Garage",
+      "name": "Hospital Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_082",
-      "name": "Hotel Lobby",
+      "name": "Medical Lab",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_083",
-      "name": "Museum Hall",
+      "name": "Emergency Reception",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_084",
-      "name": "Art Gallery",
+      "name": "Airport Check-In",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_085",
-      "name": "Historic Library",
+      "name": "Airport Gate",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_086",
-      "name": "Castle Hall",
+      "name": "Hotel Lobby",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_087",
-      "name": "Castle Corridor",
+      "name": "Hotel Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_088",
-      "name": "Medieval Market",
+      "name": "Train Station Hall",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_089",
-      "name": "Ancient City",
+      "name": "Bus Terminal",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_090",
-      "name": "Roman Forum",
+      "name": "Car Interior",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_091",
-      "name": "Roman Bridge",
+      "name": "Taxi Interior",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_092",
-      "name": "Ancient Temple",
+      "name": "Airplane Cabin",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_093",
-      "name": "Palace Courtyard",
+      "name": "Roadside Rest Stop",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_094",
-      "name": "Royal Throne Room",
+      "name": "Warehouse",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_095",
-      "name": "Medieval Castle",
+      "name": "Factory Floor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_096",
-      "name": "Fortress",
+      "name": "Assembly Line",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_097",
-      "name": "Battlefield (non-graphic)",
+      "name": "Workshop",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_098",
-      "name": "Space Station",
+      "name": "Loading Dock",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_099",
-      "name": "Futuristic City",
+      "name": "Industrial Control Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_100",
-      "name": "Alien Planet",
+      "name": "Server Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_101",
-      "name": "Planet Surface",
+      "name": "Power Facility Interior",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_102",
-      "name": "Moon Base",
+      "name": "Maintenance Bay",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_103",
-      "name": "Launch Control Room",
+      "name": "Storage Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_104",
-      "name": "Rocket Assembly Hall",
+      "name": "Ai Laboratory",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_105",
-      "name": "Satellite Control Centre",
+      "name": "Robotics Lab",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_106",
-      "name": "Cybersecurity Operations Centre",
+      "name": "Computer Server Aisle",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_107",
-      "name": "Abstract Data Space",
+      "name": "Product Design Studio",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_108",
-      "name": "Digital Interface Room",
+      "name": "Software Team Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_109",
-      "name": "Virtual Reality Lab",
+      "name": "Innovation Hub",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_110",
-      "name": "Animation Studio",
+      "name": "Data Visualization Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_111",
-      "name": "Podcast Studio",
+      "name": "Futuristic Control Room",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_112",
-      "name": "Home Office",
+      "name": "Vr Studio",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_113",
-      "name": "Small Business Shop",
+      "name": "Electronics Lab",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_114",
-      "name": "Real Estate Office",
+      "name": "Forest Clearing",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_115",
-      "name": "Law Court Hall",
+      "name": "Beach",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_116",
-      "name": "Bank Vault Room",
+      "name": "Mountain Overlook",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_117",
-      "name": "Museum Archive",
+      "name": "Garden",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_118",
-      "name": "Old Railway Station",
+      "name": "Riverbank",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_119",
-      "name": "Vintage Office",
+      "name": "Campground",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_120",
-      "name": "Historic Workshop",
+      "name": "Farm Field",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_121",
-      "name": "Snowy Street",
+      "name": "Desert Road",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_122",
-      "name": "Rainy City Street",
+      "name": "Rainy Park",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_123",
-      "name": "Night Market",
+      "name": "Sunset Hillside",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_124",
-      "name": "Sunset Coastline",
+      "name": "Ancient Forum",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_125",
-      "name": "Stormy Harbour",
+      "name": "Old Stone Bridge",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_126",
-      "name": "Neon Alley",
+      "name": "Medieval Market",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_127",
-      "name": "Rural Road",
+      "name": "Historic Library",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_128",
-      "name": "Industrial District",
+      "name": "Vintage Office",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_129",
-      "name": "Power Plant",
+      "name": "Old Railway Station",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_130",
-      "name": "Wind Farm",
+      "name": "Museum Hall",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_131",
-      "name": "Solar Farm",
+      "name": "Castle Corridor",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     },
     {
       "id": "ENV_132",
-      "name": "Underwater Research Base",
+      "name": "Traditional Village Square",
       "category": "reusable_environment",
-      "render_guidance": "Layer foreground, midground and background; use purposeful props, clean composition, adaptable lighting and motivated camera framing."
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
+    },
+    {
+      "id": "ENV_133",
+      "name": "Historic Workshop",
+      "category": "reusable_environment",
+      "render_guidance": "Cinematic stylized realistic 3D environment. Layer foreground, midground and background; add purposeful props, clean composition, adaptive lighting and motivated camera framing."
     }
   ]
 }
