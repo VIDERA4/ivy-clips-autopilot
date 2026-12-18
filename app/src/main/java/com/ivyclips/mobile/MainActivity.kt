@@ -267,7 +267,16 @@ class MainActivity : ComponentActivity() {
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
         var styleProfile by remember { mutableStateOf("ivy_reference") }
-        var status by remember { mutableStateOf("Ready to create offline") }
+        var leadCharacter by remember { mutableStateOf("ivy") }
+        var cameraPreset by remember { mutableStateOf("cinematic") }
+        var referenceImagePath by remember {
+            mutableStateOf(getSharedPreferences("ivy_v4", MODE_PRIVATE).getString("reference_image_path", "") ?: "")
+        }
+        var status by remember { mutableStateOf("Ready for V4 production") }
+        referenceUploadCallback = { path ->
+            if (path.startsWith("ERROR:")) status = "Reference upload failed: " + path.removePrefix("ERROR: ")
+            else { referenceImagePath = path; status = "Reference image uploaded. The V4 renderer will use it in the finished MP4." }
+        }
         var savedPath by remember { mutableStateOf("") }
         MaterialTheme(colorScheme = darkColorScheme(
             primary = Lime, background = Ink, surface = Panel,
