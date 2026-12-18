@@ -7,11 +7,11 @@ android {
     namespace = "com.ivyclips.mobile"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.ivyclips.mobile"
+        applicationId = "com.ivyclips.mobile.v5"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "4.0.0-alpha1"
+        versionCode = 5
+        versionName = "5.0.0-alpha1"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
