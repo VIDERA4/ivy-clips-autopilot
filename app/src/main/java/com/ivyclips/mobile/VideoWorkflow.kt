@@ -146,7 +146,7 @@ class VideoWorkflow(private val context: Context) {
         return "Movies/Ivy Clips/" + name
     }
 
-    fun create(topic: String, script: String, seconds: Int, token: String, styleProfile: String = "ivy_reference", referenceImage: String = "", status: (String) -> Unit): Output {
+    fun create(topic: String, script: String, seconds: Int, token: String, styleProfile: String = "ivy_reference", referenceImage: String = "", leadCharacter: String = "ivy", cameraPreset: String = "cinematic", status: (String) -> Unit): Output {
         val started = System.currentTimeMillis()
         val inputs = JSONObject()
             .put("topic", topic)
@@ -154,6 +154,8 @@ class VideoWorkflow(private val context: Context) {
             .put("duration", seconds.toString())
             .put("style_profile", styleProfile)
             .put("reference_image", referenceImage)
+            .put("lead_character", leadCharacter)
+            .put("camera_preset", cameraPreset)
             .put("voice", "en-gb")
             .put("speed", "155")
         request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/dispatches",
