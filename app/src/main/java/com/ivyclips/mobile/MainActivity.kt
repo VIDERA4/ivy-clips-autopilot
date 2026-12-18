@@ -2,6 +2,7 @@ package com.ivyclips.mobile
 
 import android.content.ContentValues
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -18,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +37,7 @@ private val Ink = Color(0xFF10131B)
 private val Panel = Color(0xFF1B2130)
 private val Lime = Color(0xFFB7F36B)
 private val Muted = Color(0xFF9AA5B8)
+private const val GITHUB_OAUTH_CLIENT_ID = "Ov23liN6wgSULBmlOd1C"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -223,7 +224,9 @@ class MainActivity : ComponentActivity() {
         var topic by remember { mutableStateOf("") }
         var script by remember { mutableStateOf("") }
         val workflow = remember { VideoWorkflow(this@MainActivity) }
-        var githubToken by remember { mutableStateOf(workflow.loadToken()) }
+        var githubConnected by remember { mutableStateOf(workflow.loadToken().isNotBlank()) }
+        var isConnectingGitHub by remember { mutableStateOf(false) }
+        var deviceUserCode by remember { mutableStateOf("") }
         var isProducing by remember { mutableStateOf(false) }
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
@@ -266,19 +269,53 @@ class MainActivity : ComponentActivity() {
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
                             Spacer(Modifier.height(18.dp))
-                            Text("ONE-TIME GITHUB CONNECTION", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                            Text("GITHUB CONNECTION", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                             Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(value = githubToken, onValueChange = { githubToken = it }, modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read. The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
-                            OutlinedButton(onClick = {
-                                if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
-                                    try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
-                                    catch (e: Exception) { status = "Could not save token: " + e.message }
-                                } else status = "Paste a valid GitHub token first."
-                            }, modifier = Modifier.fillMaxWidth()) { Text("SAVE GITHUB CONNECTION") }
+                            Text(
+                                if (githubConnected) "GitHub is connected securely on this phone."
+                                else "Connect your GitHub account in your browser. Ivy Clips never asks you to paste a token.",
+                                color = Muted, fontSize = 11.sp
+                            )
+                            if (deviceUserCode.isNotBlank()) {
+                                Spacer(Modifier.height(10.dp))
+                                Text("YOUR GITHUB CODE", color = Lime, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(deviceUserCode, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                                Text("Enter this code on the GitHub page that opened, then approve Ivy Clips.", color = Muted, fontSize = 10.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                enabled = !isConnectingGitHub,
+                                onClick = {
+                                    isConnectingGitHub = true
+                                    deviceUserCode = ""
+                                    status = "Requesting a secure GitHub sign-in code…"
+                                    Thread {
+                                        try {
+                                            val authorization = workflow.requestDeviceAuthorization(GITHUB_OAUTH_CLIENT_ID)
+                                            runOnUiThread {
+                                                deviceUserCode = authorization.userCode
+                                                status = "GitHub authorization page opened. Enter the code shown above."
+                                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(authorization.verificationUri)))
+                                            }
+                                            workflow.awaitDeviceAuthorization(GITHUB_OAUTH_CLIENT_ID, authorization) { message ->
+                                                runOnUiThread { status = message }
+                                            }
+                                            runOnUiThread {
+                                                githubConnected = true
+                                                deviceUserCode = ""
+                                                status = "GitHub connected securely. You can now create complete videos."
+                                                isConnectingGitHub = false
+                                            }
+                                        } catch (e: Exception) {
+                                            runOnUiThread {
+                                                status = "GitHub connection stopped: " + (e.message ?: "Unknown error")
+                                                isConnectingGitHub = false
+                                            }
+                                        }
+                                    }.start()
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(if (isConnectingGitHub) "WAITING FOR GITHUB APPROVAL…" else if (githubConnected) "RECONNECT GITHUB" else "CONNECT GITHUB") }
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Spacer(Modifier.height(10.dp))
@@ -344,7 +381,7 @@ class MainActivity : ComponentActivity() {
                                 val savedToken = workflow.loadToken()
                                 if (topic.isBlank()) status = "Enter a video topic first."
                                 else if (script.isBlank()) status = "Paste your complete voice-over script first."
-                                else if (savedToken.isBlank()) status = "Save your one-time GitHub connection first."
+                                else if (savedToken.isBlank()) status = "Connect your GitHub account first."
                                 else {
                                     isProducing = true
                                     status = "Starting complete video production…"

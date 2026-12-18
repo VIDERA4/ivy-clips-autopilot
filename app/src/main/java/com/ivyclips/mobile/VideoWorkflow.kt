@@ -29,6 +29,97 @@ class VideoWorkflow(private val context: Context) {
 
     private val alias = "ivy_clips_github_pat"
 
+    data class DeviceAuthorization(
+        val deviceCode: String,
+        val userCode: String,
+        val verificationUri: String,
+        val intervalSeconds: Int,
+        val expiresInSeconds: Int
+    )
+
+    private fun postOAuthForm(url: String, fields: Map<String, String>): JSONObject {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.requestMethod = "POST"
+        conn.connectTimeout = 30000
+        conn.readTimeout = 30000
+        conn.doOutput = true
+        conn.setRequestProperty("Accept", "application/json")
+        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+        val payload = fields.entries.joinToString("&") { entry ->
+            java.net.URLEncoder.encode(entry.key, "UTF-8") + "=" +
+                java.net.URLEncoder.encode(entry.value, "UTF-8")
+        }
+        conn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val body = stream?.bufferedReader()?.use { it.readText() } ?: ""
+        conn.disconnect()
+        if (code !in 200..299) {
+            throw IllegalStateException("GitHub sign-in returned HTTP " + code + ": " + body.take(300))
+        }
+        return JSONObject(body)
+    }
+
+    fun requestDeviceAuthorization(clientId: String): DeviceAuthorization {
+        val response = postOAuthForm(
+            "https://github.com/login/device/code",
+            mapOf("client_id" to clientId, "scope" to "public_repo")
+        )
+        val deviceCode = response.optString("device_code")
+        val userCode = response.optString("user_code")
+        val verificationUri = response.optString("verification_uri")
+        if (deviceCode.isBlank() || userCode.isBlank() || verificationUri != "https://github.com/login/device") {
+            throw IllegalStateException("GitHub did not return a valid device authorization code.")
+        }
+        return DeviceAuthorization(
+            deviceCode = deviceCode,
+            userCode = userCode,
+            verificationUri = verificationUri,
+            intervalSeconds = response.optInt("interval", 5).coerceAtLeast(5),
+            expiresInSeconds = response.optInt("expires_in", 900).coerceAtLeast(60)
+        )
+    }
+
+    fun awaitDeviceAuthorization(
+        clientId: String,
+        authorization: DeviceAuthorization,
+        onStatus: (String) -> Unit
+    ) {
+        var interval = authorization.intervalSeconds
+        val deadline = System.currentTimeMillis() + authorization.expiresInSeconds * 1000L
+        onStatus("Waiting for you to approve Ivy Clips on GitHub…")
+        while (System.currentTimeMillis() < deadline) {
+            Thread.sleep(interval * 1000L)
+            val response = postOAuthForm(
+                "https://github.com/login/oauth/access_token",
+                mapOf(
+                    "client_id" to clientId,
+                    "device_code" to authorization.deviceCode,
+                    "grant_type" to "urn:ietf:params:oauth:grant-type:device_code"
+                )
+            )
+            val token = response.optString("access_token")
+            if (token.isNotBlank()) {
+                saveToken(token)
+                return
+            }
+            when (response.optString("error")) {
+                "authorization_pending" -> onStatus("Waiting for GitHub approval…")
+                "slow_down" -> {
+                    interval += 5
+                    onStatus("GitHub asked us to wait a little longer…")
+                }
+                "expired_token" -> throw IllegalStateException("The GitHub code expired. Tap Connect GitHub and try again.")
+                "access_denied" -> throw IllegalStateException("GitHub authorization was declined.")
+                else -> throw IllegalStateException(
+                    "GitHub sign-in error: " + response.optString("error_description", response.optString("error", "Unknown response"))
+                )
+            }
+        }
+        throw IllegalStateException("The GitHub code expired. Tap Connect GitHub and try again.")
+    }
+
+
     private fun key(): SecretKey {
         val store = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
