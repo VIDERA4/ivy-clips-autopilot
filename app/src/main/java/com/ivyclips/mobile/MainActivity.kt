@@ -39,6 +39,29 @@ private val Lime = Color(0xFFB7F36B)
 private val Muted = Color(0xFF9AA5B8)
 
 class MainActivity : ComponentActivity() {
+    private var referenceUploadCallback: ((String) -> Unit)? = null
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 4104 || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val workflow = VideoWorkflow(this)
+        val token = workflow.loadToken()
+        if (token.isBlank()) return
+        val mime = contentResolver.getType(uri) ?: "image/jpeg"
+        Thread {
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("Could not read the selected image.")
+                val path = workflow.uploadReferenceImage(bytes, mime, token) { }
+                getSharedPreferences("ivy_v4", MODE_PRIVATE).edit()
+                    .putString("reference_image_path", path).apply()
+                runOnUiThread { referenceUploadCallback?.invoke(path) }
+            } catch (error: Exception) {
+                runOnUiThread { referenceUploadCallback?.invoke("ERROR: " + error.message) }
+            }
+        }.start()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { IvyClipsApp() }
@@ -281,7 +304,7 @@ class MainActivity : ComponentActivity() {
                                 placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read. The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
+                            Text("One-time setup: grant Actions read/write and Contents read/write (needed to upload your reference image). The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
                             OutlinedButton(onClick = {
                                 if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
                                     try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
@@ -304,6 +327,23 @@ class MainActivity : ComponentActivity() {
                                 FilterChip(selected = styleProfile == "classic_ivy", onClick = { styleProfile = "classic_ivy" }, label = { Text("CLASSIC") })
                             }
                             Text("Reference Look applies the V4 colour palette, bean-head characters, cinematic scenes and camera motion to the rendered MP4.", color = Muted, fontSize = 10.sp)
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                enabled = !isProducing && workflow.loadToken().isNotBlank(),
+                                onClick = {
+                                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                        addCategory(Intent.CATEGORY_OPENABLE)
+                                        type = "image/*"
+                                    }
+                                    startActivityForResult(picker, 4104)
+                                },
+                                modifier = Modifier.fillMaxWidth().height(46.dp)
+                            ) { Text("PICK & UPLOAD VISUAL REFERENCE") }
+                            Text(
+                                if (referenceImagePath.isBlank()) "Using the built-in Ivy Clips V4 reference profile."
+                                else if (referenceImagePath.startsWith("ERROR:")) referenceImagePath else "Active reference: $referenceImagePath",
+                                color = Muted, fontSize = 10.sp
+                            )
                             Spacer(Modifier.height(12.dp))
                             OutlinedButton(
                                 enabled = !isProducing && topic.isNotBlank() && script.isNotBlank(),
@@ -367,7 +407,7 @@ class MainActivity : ComponentActivity() {
                                     status = "Starting complete video production…"
                                     Thread {
                                         try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken, styleProfile) { message ->
+                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken, styleProfile, referenceImagePath) { message ->
                                                 runOnUiThread { status = message }
                                             }
                                             output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
