@@ -75,10 +75,10 @@ def main():
             for index, scene in enumerate(scenes):
                 frame = folder / f"scene_{index:04d}.jpg"
                 make_frame(scene, index, len(scenes), frame)
-                stream.write(f"file '{frame.as_posix()}'\\n")
-                stream.write(f"duration {max(1.0, float(scene.get('duration', 4))):.3f}\\n")
+                stream.write(f"file '{frame.as_posix()}'\n")
+                stream.write(f"duration {max(1.0, float(scene.get('duration', 4))):.3f}\n")
             last = folder / f"scene_{len(scenes)-1:04d}.jpg"
-            stream.write(f"file '{last.as_posix()}'\\n")
+            stream.write(f"file '{last.as_posix()}'\n")
         command = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-r", "30", "-vf", "scale=1080:1920,format=yuv420p"]
         if args.voiceover:
             voice = Path(args.voiceover)
