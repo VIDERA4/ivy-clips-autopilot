@@ -204,7 +204,35 @@ def make_frame(scene, scene_index, scene_count, frame_no, scene_frames, global_f
         image = Image.blend(image, nxt, min(0.8, alpha*0.8))
     image.save(path, optimize=True)
 
-def speak(text, output, voice, speed):
+def speak(text, output, voice, speed, provider="offline"):
+    if provider == "elevenlabs":
+        import os
+        import urllib.error
+        api_key = os.environ.get("ELEVENLABS_API_KEY")
+        voice_id = os.environ.get("ELEVENLABS_VOICE_ID")
+        if not api_key or not voice_id:
+            raise RuntimeError("Premium voice requires ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID secrets.")
+        model = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2")
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128"
+        payload = json.dumps({
+            "text": text,
+            "model_id": model,
+            "voice_settings": {"stability": 0.48, "similarity_boost": 0.78, "style": 0.2, "use_speaker_boost": True}
+        }).encode("utf-8")
+        request = urllib.request.Request(url, data=payload, headers={
+            "xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"
+        }, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                mp3_data = response.read()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            raise RuntimeError(f"ElevenLabs request failed ({exc.code}): {detail}") from exc
+        mp3_path = Path(str(output) + ".mp3")
+        mp3_path.write_bytes(mp3_data)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp3_path), str(output)], check=True)
+        mp3_path.unlink(missing_ok=True)
+        return
     engine = shutil.which("espeak-ng") or shutil.which("espeak")
     if not engine:
         raise RuntimeError("eSpeak NG is missing. Install it before rendering.")
@@ -219,7 +247,8 @@ def main():
     parser.add_argument("--storyboard", required=True)
     parser.add_argument("--output", default="dist/ivy-clips.mp4")
     parser.add_argument("--voice", default="en-gb")
-    parser.add_argument("--speed", type=int, default=155)\n    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")
+    parser.add_argument("--speed", type=int, default=155)
+    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")\n    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")
     parser.add_argument("--target-duration", type=int, choices=[60, 75, 90], default=60)
     parser.add_argument("--background-dir", default="dist/backgrounds")
     args = parser.parse_args()
