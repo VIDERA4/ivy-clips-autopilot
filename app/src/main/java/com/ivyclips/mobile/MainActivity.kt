@@ -43,35 +43,41 @@ class MainActivity : ComponentActivity() {
         setContent { IvyClipsApp() }
     }
 
-    private fun buildOfflineStoryboard(topic: String, seconds: Int): File {
-        val count = seconds / 7
+    private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int): File {
+        val sentences = Regex("(?<=[.!?])\\s+")
+            .split(script.trim())
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+        require(sentences.isNotEmpty()) { "Paste your narration script first." }
+
+        val sceneCount = when (seconds) {
+            60 -> 8
+            75 -> 10
+            else -> 12
+        }
         val scenes = JSONArray()
-        val beats = listOf(
-            "THE HOOK" to "Open with a surprising question about %s.",
-            "THE BEGINNING" to "Introduce the background and explain where the story started.",
-            "THE CONTEXT" to "Give the audience the key facts they need to understand the subject.",
-            "THE TURNING POINT" to "Reveal the important change that moved the story forward.",
-            "WHY IT MATTERS" to "Explain why this development matters today.",
-            "THE BIG REVEAL" to "Connect the details and reveal the central takeaway.",
-            "THE LESSON" to "Leave viewers with one memorable idea.",
-            "THE END" to "Close with a concise conclusion and invite viewers to follow Ivy Clips."
-        )
-        for (i in 0 until count) {
-            val beat = beats[i % beats.size]
+        for (i in 0 until sceneCount) {
+            val from = (i * sentences.size) / sceneCount
+            val until = (((i + 1) * sentences.size) / sceneCount).coerceAtLeast(from + 1)
+            val narration = sentences.subList(from.coerceAtMost(sentences.lastIndex),
+                until.coerceAtMost(sentences.size)).joinToString(" ")
             scenes.put(JSONObject()
-                .put("duration", seconds.toDouble() / count)
-                .put("heading", beat.first)
-                .put("caption", beat.second.replace("%s", topic))
-                .put("narration", beat.second.replace("%s", topic))
-                .put("environment", listOf("studio","city","office","warehouse","street","home")[i % 6])
-                .put("action", listOf("talk","walk","think","point","explain","celebrate")[i % 6])
-                .put("camera", listOf("push_in","pan_left","static","pan_right","pull_out")[i % 5])
+                .put("duration", seconds.toDouble() / sceneCount)
+                .put("heading", listOf("THE HOOK", "THE BACKGROUND", "THE STORY", "THE TURNING POINT", "THE BIG REVEAL", "WHY IT MATTERS", "THE TAKEAWAY", "THE END")[i % 8])
+                .put("caption", narration)
+                .put("narration", narration)
+                .put("environment", listOf("studio", "city", "office", "street", "home", "warehouse")[i % 6])
+                .put("action", listOf("talk", "walk", "think", "point", "explain", "present")[i % 6])
+                .put("camera", listOf("push_in", "pan_left", "static", "pan_right", "pull_out")[i % 5])
                 .put("character", if (i % 3 == 0) "ivy" else "companion")
                 .put("transition", "crossfade"))
         }
-        val result = JSONObject().put("title", topic).put("duration_target", seconds)
-            .put("generation_mode", "offline-template").put("scenes", scenes)
-        val out = File(getExternalFilesDir(null), "ivy-storyboard.json")
+        val result = JSONObject().put("title", topic)
+            .put("duration_target", seconds)
+            .put("generation_mode", "offline-script-based-storyboard")
+            .put("source_script", script)
+            .put("scenes", scenes)
+        val out = File(cacheDir, "ivy-storyboard.json")
         out.writeText(result.toString(2))
         return out
     }
@@ -209,7 +215,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("MOBILE STUDIO  •  CLOUD RENDER", color = Muted, fontSize = 10.sp)
+                            Text("MOBILE STUDIO  •  OFFLINE STORYBOARD + CLOUD VIDEO", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
@@ -254,7 +260,21 @@ class MainActivity : ComponentActivity() {
                                     FilterChip(selected = duration == n, onClick = { duration = n }, label = { Text("$n sec") })
                                 }
                             }
-                            Spacer(Modifier.height(20.dp))
+                            Spacer(Modifier.height(12.dp))
+                            OutlinedButton(
+                                enabled = !isProducing && topic.isNotBlank() && script.isNotBlank(),
+                                onClick = {
+                                    try {
+                                        val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration)
+                                        savedPath = saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
+                                        status = "Offline storyboard created from your actual script and saved to Pictures → Ivy Clips."
+                                    } catch (e: Exception) {
+                                        status = "Storyboard could not be created: " + e.message
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                            ) { Text("CREATE OFFLINE STORYBOARD") }
+                            Spacer(Modifier.height(12.dp))
                             Button(enabled = !isProducing, onClick = {
                                 val savedToken = workflow.loadToken()
                                 if (topic.isBlank()) status = "Enter a video topic first."
@@ -305,12 +325,12 @@ class MainActivity : ComponentActivity() {
                     Text("PRODUCTION MODULES", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(10.dp))
                     listOf(
-                        "Script-based storyboard" to "Your supplied narration is split into timed scenes",
+                        "Script-based offline storyboard" to "Your exact narration is split into timed scenes without internet",
                         "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
                         "2D animated characters" to "Included in the video renderer",
                         "Blender 3D environments" to "Included in the video renderer",
                         "Synthetic voice-over and MP4" to "Generated and saved automatically",
-                        "YouTube upload" to "Not included; requires internet"
+                        "Offline MP4 renderer" to "Next implementation stage; current MP4 rendering still uses GitHub Actions"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)
