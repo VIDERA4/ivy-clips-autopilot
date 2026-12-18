@@ -22,7 +22,8 @@ class OfflineMp4Encoder {
         width: Int = 720,
         height: Int = 1280,
         frameRate: Int = 15,
-        bitRate: Int = 3_000_000
+        bitRate: Int = 3_000_000,
+        onFrameEncoded: (Int) -> Unit = {}
     ): File {
         require(width > 0 && height > 0 && width % 2 == 0 && height % 2 == 0) {
             "H.264 YUV frame dimensions must be positive even numbers."
@@ -48,6 +49,10 @@ class OfflineMp4Encoder {
         var inputEnded = false
 
         try {
+            val supportedColors = codec.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).colorFormats
+            check(supportedColors.contains(MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)) {
+                "This phone's H.264 encoder does not expose flexible YUV420 input."
+            }
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             codec.start()
             muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
@@ -56,7 +61,7 @@ class OfflineMp4Encoder {
                 var keepDraining = true
                 var emptyPolls = 0
                 while (keepDraining) {
-                    val outputIndex = codec.dequeueOutputBuffer(info, 1_000)
+                    val outputIndex = codec.dequeueOutputBuffer(info, if (endOfStream) 1_000 else 0)
                     when {
                         outputIndex == MediaCodec.INFO_TRY_AGAIN_LATER -> {
                             emptyPolls++
@@ -110,6 +115,7 @@ class OfflineMp4Encoder {
                 frameNumber++
                 drain(false)
                 bitmap.recycle()
+                onFrameEncoded(frameNumber.toInt())
             }
 
             check(frameNumber > 0L) { "The scene renderer produced no frames." }
