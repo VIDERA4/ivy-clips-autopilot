@@ -1,0 +1,31 @@
+# Ivy Clips Autopilot V5
+
+V5 is the next development stage of the existing Ivy Clips Autopilot project.
+
+## Branch and preservation
+- V5 branch: `ivy-clips-v5/development`
+- V4 source baseline: draft PR #5, branch `ivy-clips-v4/production-kit-integration`
+- V4 is preserved. Do not merge, rewrite, or commit V5 changes to the V4 branch or `main`.
+- V5 inherits the V4 renderer, storyboard pipeline, audio timing, contact sheets, QA checks, Android integration, production-kit documentation, and character/environment/prop catalogues.
+
+## V5 priorities
+1. Inspect and resolve the Three.js browser-loading/renderer readiness issue.
+2. Upgrade environments with richer layered geometry, painted materials, coherent lighting, depth and composition.
+3. Implement the intended toon/outline and post-processing look in the actual render path.
+4. Improve character animation: continuous idle, expressive actions, anticipation, follow-through, settle and scene-to-scene continuity.
+5. Improve camera paths, staging, focus and reference-driven shot composition.
+6. Use the production kit and its reusable character library as source material; preserve stable character IDs and designs.
+7. Strengthen visual review: representative frames, contact sheets, render QA and final MP4 inspection.
+8. Keep Android controls and the V5 render workflow aligned with the engine.
+
+## Authentication and account continuity
+- Preserve the existing V4 GitHub connection/token storage and workflow access; do not ask the user to create a second GitHub token unless a verified permission issue requires it.
+- The inspected V4 Android source currently stores an encrypted GitHub personal access token using Android Keystore and uses it for GitHub API/workflow access.
+- No separate OAuth/login identity-provider integration or shared user-account database was found in the inspected V4 Android manifest, Gradle configuration, or workflow source.
+- Therefore, do not claim that existing app login accounts can be shared until an actual identity provider/account system is identified. Keep the existing GitHub connection behavior intact while investigating this separately.
+
+## Release safety
+- Give V5 a distinct Android application ID before installing alongside V4, so it cannot replace the existing app.
+- Do not alter V4 release configuration or credentials.
+- Run tests and APK builds against the V5 branch only.
+- Never claim an APK, render, test, or account-sharing behavior is complete until it has been built and verified.
