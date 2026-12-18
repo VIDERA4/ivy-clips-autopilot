@@ -5,7 +5,9 @@ A zero-cost-to-start production pipeline for 60, 75 or 90-second vertical YouTub
 **YouTube publishing is intentionally not included.** The workflow only creates downloadable video and storyboard files.
 
 ## Version 3.0 features
-- Topic input generates an 8, 10 or 12-scene storyboard for 60, 75 or 90 seconds.\n- Creator Script mode accepts your exact narration and divides it across scenes without AI rewriting it.\n- Optional ElevenLabs premium text-to-speech for natural AI voice-over; offline eSpeak NG remains available.
+- Topic input generates an 8, 10 or 12-scene storyboard for 60, 75 or 90 seconds.
+- Creator Script mode accepts your exact narration and divides it across scenes without AI rewriting it.
+- Optional ElevenLabs premium text-to-speech for natural AI voice-over; offline eSpeak NG remains available.
 - Optional Gemini API storyboard generation when a `GEMINI_API_KEY` repository secret is configured and free-tier access is available.
 - Offline template storyboard generation when no Gemini key is configured.
 - 2D stick-character animation with multiple gestures, walking, expressions and narration-driven mouth movement.
@@ -22,16 +24,19 @@ A zero-cost-to-start production pipeline for 60, 75 or 90-second vertical YouTub
 1. Open the repository **Actions** tab.
 2. Select **Ivy Clips 3.0 - Generate and Render**.
 3. Tap **Run workflow**.
-4. Enter a topic.
+4. Enter a topic and optionally paste your complete narration script. If a script is supplied, it takes priority and is preserved as written.
 5. Choose 60, 75 or 90 seconds.
-6. Choose whether to use Gemini AI. Leave it off for the completely offline storyboard planner.
-7. Choose `en-gb` or `en-us` narration and a speech speed.
+6. Choose whether to use Gemini AI when no creator script is supplied.
+7. Choose offline narration or ElevenLabs premium narration.
 8. Start the workflow.
 9. Download the `ivy-clips-3-video-and-storyboard` artifact.
 
 The ZIP includes `ivy-clips.mp4` and `storyboard.json`.
 
-## Optional premium voice setup\nAdd `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` as repository Actions secrets. Optionally add `ELEVENLABS_MODEL_ID`; the default is `eleven_multilingual_v2`. Select `elevenlabs` under the workflow's narration engine. ElevenLabs usage is billed by the provider and is not included in GitHub Actions; check its current pricing and quota before running. Never paste API keys into the script field or commit them to the repository. Offline mode requires no paid API.\n\n## Optional Gemini setup
+## Optional premium voice setup
+Add `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` as repository Actions secrets. Optionally add `ELEVENLABS_MODEL_ID`; the default is `eleven_multilingual_v2`. Select `elevenlabs` under the workflow's narration engine. ElevenLabs usage is billed by the provider and is not included in GitHub Actions; check its current pricing and quota before running. Never paste API keys into the script field or commit them to the repository. Offline mode requires no paid API.
+
+## Optional Gemini setup
 For AI-generated scripts and scene planning, add a Gemini API key as a repository Actions secret named `GEMINI_API_KEY`. The workflow never prints the key. Select **Use Gemini AI** when running the workflow.
 
 Gemini free-tier availability, quotas, model access and terms can change. If no key is set, the generator automatically uses its offline template planner. No paid API is required for offline mode.
