@@ -384,7 +384,7 @@ class MainActivity : ComponentActivity() {
                         "Script-based offline storyboard" to "Your exact narration is split into timed scenes without internet",
                         "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
                         "2D animated characters" to "Procedurally animated stickman scenes are rendered locally",
-                        "3D cinematic environments" to "Not implemented yet; current environments are procedural 2D backgrounds",
+                        "2.5D cinematic environments" to "Perspective grids, gradients and lighting; full 3D scenes are not implemented",
                         "H.264 video + AAC narration" to "Local encoder and merger added; physical-device validation pending",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
                         "Offline MP4 renderer" to "Local production pipeline wired into Create Complete Video; build and phone tests pending"
