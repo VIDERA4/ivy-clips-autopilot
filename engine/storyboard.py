@@ -134,12 +134,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--topic", required=True)
     parser.add_argument("--duration", type=int, choices=[60, 75, 90], default=60)
-    parser.add_argument("--output", default="examples/generated-storyboard.json")\n    parser.add_argument("--script-file", help="Optional UTF-8 file containing the exact voice-over narration.")
+    parser.add_argument("--output", default="examples/generated-storyboard.json")
+    parser.add_argument("--script-file", help="Optional UTF-8 file containing the exact voice-over narration.")
     parser.add_argument("--ai", action="store_true", help="Use Gemini when GEMINI_API_KEY is configured.")
     parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"))
     args = parser.parse_args()
     if args.ai and os.environ.get("GEMINI_API_KEY"):
         result = gemini_story(args.topic, args.duration, args.model)
+    elif args.script_file:
+        script = Path(args.script_file).read_text(encoding="utf-8")
+        result = script_story(args.topic, script, args.duration)
     else:
         result = offline_story(args.topic, args.duration)
         if args.ai:

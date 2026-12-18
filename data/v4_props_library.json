@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "count": 105,
+  "props": [
+    {
+      "id": "PROP_001",
+      "name": "laptop"
+    },
+    {
+      "id": "PROP_002",
+      "name": "smartphone"
+    },
+    {
+      "id": "PROP_003",
+      "name": "tablet"
+    },
+    {
+      "id": "PROP_004",
+      "name": "desktop monitor"
+    },
+    {
+      "id": "PROP_005",
+      "name": "keyboard"
+    },
+    {
+      "id": "PROP_006",
+      "name": "mouse"
+    },
+    {
+      "id": "PROP_007",
+      "name": "printer"
+    },
+    {
+      "id": "PROP_008",
+      "name": "notebook"
+    },
+    {
+      "id": "PROP_009",
+      "name": "pen"
+    },
+    {
+      "id": "PROP_010",
+      "name": "folder"
+    },
+    {
+      "id": "PROP_011",
+      "name": "briefcase"
+    },
+    {
+      "id": "PROP_012",
+      "name": "backpack"
+    },
+    {
+      "id": "PROP_013",
+      "name": "coffee mug"
+    },
+    {
+      "id": "PROP_014",
+      "name": "water bottle"
+    },
+    {
+      "id": "PROP_015",
+      "name": "desk lamp"
+    },
+    {
+      "id": "PROP_016",
+      "name": "office chair"
+    },
+    {
+      "id": "PROP_017",
+      "name": "conference table"
+    },
+    {
+      "id": "PROP_018",
+      "name": "whiteboard"
+    },
+    {
+      "id": "PROP_019",
+      "name": "projector"
+    },
+    {
+      "id": "PROP_020",
+      "name": "microphone"
+    },
+    {
+      "id": "PROP_021",
+      "name": "camera"
+    },
+    {
+      "id": "PROP_022",
+      "name": "newspaper"
+    },
+    {
+      "id": "PROP_023",
+      "name": "magazine"
+    },
+    {
+      "id": "PROP_024",
+      "name": "document stack"
+    },
+    {
+      "id": "PROP_025",
+      "name": "contract"
+    },
+    {
+      "id": "PROP_026",
+      "name": "clipboard"
+    },
+    {
+      "id": "PROP_027",
+      "name": "calculator"
+    },
+    {
+      "id": "PROP_028",
+      "name": "wallet"
+    },
+    {
+      "id": "PROP_029",
+      "name": "coin"
+    },
+    {
+      "id": "PROP_030",
+      "name": "generic banknote"
+    },
+    {
+      "id": "PROP_031",
+      "name": "credit card"
+    },
+    {
+      "id": "PROP_032",
+      "name": "receipt"
+    },
+    {
+      "id": "PROP_033",
+      "name": "shopping bag"
+    },
+    {
+      "id": "PROP_034",
+      "name": "parcel"
+    },
+    {
+      "id": "PROP_035",
+      "name": "shipping box"
+    },
+    {
+      "id": "PROP_036",
+      "name": "watch"
+    },
+    {
+      "id": "PROP_037",
+      "name": "alarm clock"
+    },
+    {
+      "id": "PROP_038",
+      "name": "calendar"
+    },
+    {
+      "id": "PROP_039",
+      "name": "wall clock"
+    },
+    {
+      "id": "PROP_040",
+      "name": "key"
+    },
+    {
+      "id": "PROP_041",
+      "name": "keyring"
+    },
+    {
+      "id": "PROP_042",
+      "name": "car"
+    },
+    {
+      "id": "PROP_043",
+      "name": "bus"
+    },
+    {
+      "id": "PROP_044",
+      "name": "bicycle"
+    },
+    {
+      "id": "PROP_045",
+      "name": "motorcycle"
+    },
+    {
+      "id": "PROP_046",
+      "name": "suitcase"
+    },
+    {
+      "id": "PROP_047",
+      "name": "umbrella"
+    },
+    {
+      "id": "PROP_048",
+      "name": "sunglasses"
+    },
+    {
+      "id": "PROP_049",
+      "name": "hat"
+    },
+    {
+      "id": "PROP_050",
+      "name": "glasses"
+    },
+    {
+      "id": "PROP_051",
+      "name": "helmet"
+    },
+    {
+      "id": "PROP_052",
+      "name": "toolbox"
+    },
+    {
+      "id": "PROP_053",
+      "name": "hammer"
+    },
+    {
+      "id": "PROP_054",
+      "name": "wrench"
+    },
+    {
+      "id": "PROP_055",
+      "name": "screwdriver"
+    },
+    {
+      "id": "PROP_056",
+      "name": "paintbrush"
+    },
+    {
+      "id": "PROP_057",
+      "name": "canvas"
+    },
+    {
+      "id": "PROP_058",
+      "name": "book"
+    },
+    {
+      "id": "PROP_059",
+      "name": "bookshelf"
+    },
+    {
+      "id": "PROP_060",
+      "name": "globe"
+    },
+    {
+      "id": "PROP_061",
+      "name": "plant pot"
+    },
+    {
+      "id": "PROP_062",
+      "name": "lamp"
+    },
+    {
+      "id": "PROP_063",
+      "name": "sofa"
+    },
+    {
+      "id": "PROP_064",
+      "name": "armchair"
+    },
+    {
+      "id": "PROP_065",
+      "name": "bed"
+    },
+    {
+      "id": "PROP_066",
+      "name": "dining chair"
+    },
+    {
+      "id": "PROP_067",
+      "name": "dining table"
+    },
+    {
+      "id": "PROP_068",
+      "name": "refrigerator"
+    },
+    {
+      "id": "PROP_069",
+      "name": "oven"
+    },
+    {
+      "id": "PROP_070",
+      "name": "stove"
+    },
+    {
+      "id": "PROP_071",
+      "name": "cup"
+    },
+    {
+      "id": "PROP_072",
+      "name": "plate"
+    },
+    {
+      "id": "PROP_073",
+      "name": "cutlery"
+    },
+    {
+      "id": "PROP_074",
+      "name": "menu"
+    },
+    {
+      "id": "PROP_075",
+      "name": "cash register"
+    },
+    {
+      "id": "PROP_076",
+      "name": "barcode scanner"
+    },
+    {
+      "id": "PROP_077",
+      "name": "signboard"
+    },
+    {
+      "id": "PROP_078",
+      "name": "street lamp"
+    },
+    {
+      "id": "PROP_079",
+      "name": "traffic light"
+    },
+    {
+      "id": "PROP_080",
+      "name": "bench"
+    },
+    {
+      "id": "PROP_081",
+      "name": "trash bin"
+    },
+    {
+      "id": "PROP_082",
+      "name": "door"
+    },
+    {
+      "id": "PROP_083",
+      "name": "window"
+    },
+    {
+      "id": "PROP_084",
+      "name": "stairs"
+    },
+    {
+      "id": "PROP_085",
+      "name": "elevator panel"
+    },
+    {
+      "id": "PROP_086",
+      "name": "security camera"
+    },
+    {
+      "id": "PROP_087",
+      "name": "generic robot"
+    },
+    {
+      "id": "PROP_088",
+      "name": "server rack"
+    },
+    {
+      "id": "PROP_089",
+      "name": "circuit board"
+    },
+    {
+      "id": "PROP_090",
+      "name": "gear"
+    },
+    {
+      "id": "PROP_091",
+      "name": "factory conveyor"
+    },
+    {
+      "id": "PROP_092",
+      "name": "medical bag"
+    },
+    {
+      "id": "PROP_093",
+      "name": "stethoscope"
+    },
+    {
+      "id": "PROP_094",
+      "name": "hard hat"
+    },
+    {
+      "id": "PROP_095",
+      "name": "safety vest"
+    },
+    {
+      "id": "PROP_096",
+      "name": "sports ball"
+    },
+    {
+      "id": "PROP_097",
+      "name": "trophy"
+    },
+    {
+      "id": "PROP_098",
+      "name": "musical instrument"
+    },
+    {
+      "id": "PROP_099",
+      "name": "phone charger"
+    },
+    {
+      "id": "PROP_100",
+      "name": "power cable"
+    },
+    {
+      "id": "PROP_101",
+      "name": "flash drive"
+    },
+    {
+      "id": "PROP_102",
+      "name": "presentation screen"
+    },
+    {
+      "id": "PROP_103",
+      "name": "map"
+    },
+    {
+      "id": "PROP_104",
+      "name": "ticket"
+    },
+    {
+      "id": "PROP_105",
+      "name": "fictional ID card"
+    }
+  ]
+}

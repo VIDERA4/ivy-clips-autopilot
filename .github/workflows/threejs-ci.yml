@@ -1,0 +1,59 @@
+name: Ivy Clips V4 - Three.js CI and Render QA
+on:
+  push:
+    branches: [ivy-clips-v4/production-kit-integration]
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/threejs/**"
+      - "tests/**"
+      - ".github/workflows/threejs-ci.yml"
+jobs:
+  threejs-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install native render tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install -r requirements.txt
+      - name: Install Three.js and headless browser
+        working-directory: engine/threejs
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run JavaScript motion tests
+        working-directory: engine/threejs
+        run: npm test
+      - name: Run timing and QA unit tests
+        run: |
+          python -m compileall -q engine tests
+          python -m unittest tests.test_threejs_pipeline tests.test_v4_storyboard
+      - name: Render complete 2-scene 3D smoke video
+        run: |
+          mkdir -p dist
+          cat > dist/threejs-smoke-storyboard.json <<'JSON'
+          {
+            "version": 4,
+            "title": "Ivy Clips Three.js smoke render",
+            "scenes": [
+              {"id":"smoke_01","duration":0.8,"narration":"A new scene begins.","environment":"city","character_ids":["ivy"],"character_positions":[0],"action":"talk","camera":"push_in","props":["hero_object"]},
+              {"id":"smoke_02","duration":0.8,"narration":"The camera moves through a three dimensional world.","environment":"railway","character_ids":["ivy","aloysius"],"character_positions":[-0.9,0.9],"action":"react","camera":"orbit_right","props":["reveal_object"]}
+            ]
+          }
+          JSON
+          cd engine/threejs
+          node render.mjs --storyboard ../../dist/threejs-smoke-storyboard.json --output ../../dist/threejs-smoke.mp4 --fps 6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivy-clips-threejs-smoke-test
+          path: dist/threejs-smoke*
+          retention-days: 7

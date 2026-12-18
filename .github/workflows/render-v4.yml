@@ -1,0 +1,123 @@
+name: Ivy Clips V4 - Reference-Driven Renderer
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Video topic
+        required: true
+        type: string
+      script:
+        description: Exact narration script
+        required: true
+        type: string
+      duration:
+        description: Target duration
+        required: true
+        default: "60"
+        type: choice
+        options: ["60","75","90"]
+      reference_image:
+        description: Optional uploaded image path in the repository; it changes the renderer style profile
+        required: false
+        default: ""
+        type: string
+      style_profile:
+        description: Visual style profile
+        required: true
+        default: ivy_reference
+        type: choice
+        options: [ivy_reference,classic_ivy]
+      lead_character:
+        description: Main character name or library ID (for example CHAR_001 to CHAR_100)
+        required: true
+        default: ivy
+        type: string
+      camera_preset:
+        description: Camera movement language
+        required: true
+        default: cinematic
+        type: choice
+        options: [cinematic,action,dramatic,steady]
+      voice:
+        description: Offline narration voice
+        required: true
+        default: en-gb
+        type: choice
+        options: [en-gb,en-us]
+      speed:
+        description: Narration speed
+        required: true
+        default: "155"
+        type: choice
+        options: ["140","155","170"]
+permissions:
+  contents: read
+jobs:
+  render-v4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install -r requirements.txt
+      - name: Install Three.js renderer and Chromium
+        working-directory: engine/threejs
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Validate V4 sources and tests
+        run: |
+          python -m compileall -q engine tests
+          python -m unittest tests.test_v4_storyboard
+          python -m json.tool data/v4_characters.json >/dev/null
+          python -m json.tool data/v4_scene_templates.json >/dev/null
+          python -m json.tool data/v4_style_profiles.json >/dev/null
+      - name: Create V4 storyboard
+        env:
+          TOPIC: ${{ inputs.topic }}
+          SCRIPT: ${{ inputs.script }}
+          DURATION: ${{ inputs.duration }}
+          STYLE_PROFILE: ${{ inputs.style_profile }}
+          REFERENCE_IMAGE: ${{ inputs.reference_image }}
+          LEAD_CHARACTER: ${{ inputs.lead_character }}
+          CAMERA_PRESET: ${{ inputs.camera_preset }}
+        run: |
+          mkdir -p dist
+          printf "%s" "$SCRIPT" > dist/voiceover-script.txt
+          python -m engine.v4_storyboard --topic "$TOPIC" --script-file dist/voiceover-script.txt --duration "$DURATION" --style-profile "$STYLE_PROFILE" --lead-character "$LEAD_CHARACTER" --camera-preset "$CAMERA_PRESET" --output dist/storyboard-v4.json
+          if [[ -n "$REFERENCE_IMAGE" ]]; then
+            python -c 'import json,os; p="dist/storyboard-v4.json"; d=json.load(open(p)); d["reference_image"]=os.environ["REFERENCE_IMAGE"]; json.dump(d,open(p,"w"),indent=2)'
+          fi
+      - name: Render reference-driven V4 MP4
+        env:
+          DURATION: ${{ inputs.duration }}
+          VOICE: ${{ inputs.voice }}
+          SPEED: ${{ inputs.speed }}
+        run: |
+          node engine/threejs/render.mjs --storyboard dist/storyboard-v4.json --output dist/ivy-clips-v4.mp4 --voice "$VOICE" --speed "$SPEED"
+      - name: Verify MP4
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 dist/ivy-clips-v4.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 dist/ivy-clips-v4.mp4
+          test -s dist/ivy-clips-v4.mp4
+          python -c 'import json; assert json.load(open("dist/ivy-clips-v4-qa.json"))["passed"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivy-clips-v4-video-and-storyboard
+          path: |
+            dist/ivy-clips-v4.mp4
+            dist/storyboard-v4.json
+            dist/voiceover-script.txt
+            dist/ivy-clips-v4-contact-sheet.jpg
+            dist/ivy-clips-v4-timing.json
+            dist/ivy-clips-v4-qa.json
+          retention-days: 7

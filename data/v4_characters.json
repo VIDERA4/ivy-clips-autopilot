@@ -1,0 +1,9 @@
+{
+  "version": 4,
+  "characters": {
+    "ivy": {"name":"Ivy","role":"lead narrator","head":"bean","head_color":"#FFF4E8","outline":"#24172D","outline_width":7,"body_color":"#6D48B8","accent":"#F4C95D","outfit":"violet jacket","accessory":"small gold pin","eye_style":"dot","expressions":["neutral","curious","happy","worried","determined","surprised"],"poses":["idle","talk","explain","point","think","walk","run","celebrate","react"]},
+    "companion": {"name":"Companion","role":"supporting character","head":"bean","head_color":"#FFE6C9","outline":"#24172D","outline_width":7,"body_color":"#277A88","accent":"#F3B84B","outfit":"teal coat","accessory":"crossbody strap","eye_style":"dot","expressions":["neutral","curious","happy","worried","surprised"],"poses":["idle","talk","explain","point","think","walk","react"]},
+    "aloysius": {"name":"Aloysius","role":"recurring story character","head":"bean","head_color":"#FFF0D9","outline":"#24172D","outline_width":7,"body_color":"#315A8C","accent":"#D9A441","outfit":"navy coat","accessory":"round spectacles","eye_style":"dot","expressions":["neutral","curious","happy","determined","surprised"],"poses":["idle","talk","explain","point","think","walk","react"]},
+    "historian": {"name":"Historian","role":"historical explainer","head":"bean","head_color":"#F8E7D0","outline":"#24172D","outline_width":7,"body_color":"#76513D","accent":"#D8B56D","outfit":"brown field jacket","accessory":"satchel","eye_style":"dot","expressions":["neutral","curious","determined","surprised"],"poses":["idle","talk","explain","point","think","walk"]}
+  }
+}

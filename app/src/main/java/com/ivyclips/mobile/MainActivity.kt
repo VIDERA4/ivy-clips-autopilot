@@ -39,12 +39,35 @@ private val Lime = Color(0xFFB7F36B)
 private val Muted = Color(0xFF9AA5B8)
 
 class MainActivity : ComponentActivity() {
+    private var referenceUploadCallback: ((String) -> Unit)? = null
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 4104 || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val workflow = VideoWorkflow(this)
+        val token = workflow.loadToken()
+        if (token.isBlank()) return
+        val mime = contentResolver.getType(uri) ?: "image/jpeg"
+        Thread {
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("Could not read the selected image.")
+                val path = workflow.uploadReferenceImage(bytes, mime, token) { }
+                getSharedPreferences("ivy_v4", MODE_PRIVATE).edit()
+                    .putString("reference_image_path", path).apply()
+                runOnUiThread { referenceUploadCallback?.invoke(path) }
+            } catch (error: Exception) {
+                runOnUiThread { referenceUploadCallback?.invoke("ERROR: " + error.message) }
+            }
+        }.start()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { IvyClipsApp() }
     }
 
-    private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int): File {
+    private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int, styleProfile: String = "ivy_reference", leadCharacter: String = "ivy", cameraPreset: String = "cinematic"): File {
         // Split by words, not sentences: short scripts must never be duplicated just
         // to fill the scene count, and long sentences must not disappear.
         val words = script.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
@@ -56,6 +79,12 @@ class MainActivity : ComponentActivity() {
             else -> 12
         }
         val scenes = JSONArray()
+        val cameraMoves = when (cameraPreset) {
+            "action" -> listOf("tracking_right", "tracking_left", "push_in", "orbit_right", "pan_left", "pull_out")
+            "dramatic" -> listOf("push_in", "orbit_left", "tilt_up", "slow_dolly", "push_in", "pull_out")
+            "steady" -> listOf("static", "pan_left", "static", "pan_right", "static", "slow_dolly")
+            else -> listOf("push_in", "slow_dolly", "tracking_right", "orbit_left", "push_in", "pan_right")
+        }
         for (i in 0 until sceneCount) {
             val from = (i * words.size) / sceneCount
             val until = ((i + 1) * words.size) / sceneCount
@@ -66,14 +95,24 @@ class MainActivity : ComponentActivity() {
                 .put("caption", narration)
                 .put("narration", narration)
                 .put("environment", listOf("studio", "city", "office", "street", "home", "warehouse")[i % 6])
-                .put("action", listOf("talk", "walk", "think", "point", "explain", "present")[i % 6])
-                .put("camera", listOf("push_in", "pan_left", "static", "pan_right", "pull_out")[i % 5])
-                .put("character", if (i % 3 == 0) "ivy" else "companion")
+                .put("action", listOf("talk", "walk", "think", "point", "explain", "react")[i % 6])
+                .put("camera", listOf("push_in", "slow_dolly", "tracking_right", "orbit_left", "pan_right")[i % 5])
+                .put("camera_easing", if (i % 2 == 0) "smoother" else "ease_in_out")
+                .put("character", leadCharacter)
+                .put("character_ids", JSONArray().put(leadCharacter))
+                .put("template_id", listOf("cinematic_establishing", "character_dialogue", "action_walk", "discovery_reveal", "reaction_closeup", "object_insert")[i % 6])
+                .put("expression", listOf("curious", "neutral", "determined", "surprised", "worried", "happy")[i % 6])
+                .put("lighting", listOf("golden_hour", "soft_key", "daylight", "dramatic_rim")[i % 4])
+                .put("show_caption", false)
                 .put("transition", "crossfade"))
         }
         val result = JSONObject().put("title", topic)
             .put("duration_target", seconds)
-            .put("generation_mode", "offline-script-based-storyboard")
+            .put("generation_mode", "offline-v4-script-based-storyboard")
+            .put("version", 4)
+            .put("style_profile", styleProfile)
+            .put("lead_character", leadCharacter)
+            .put("camera_preset", cameraPreset)
             .put("source_script", script)
             .put("scenes", scenes)
         val out = File(cacheDir, "ivy-storyboard.json")
@@ -227,7 +266,17 @@ class MainActivity : ComponentActivity() {
         var isProducing by remember { mutableStateOf(false) }
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
-        var status by remember { mutableStateOf("Ready to create offline") }
+        var styleProfile by remember { mutableStateOf("ivy_reference") }
+        var leadCharacter by remember { mutableStateOf("ivy") }
+        var cameraPreset by remember { mutableStateOf("cinematic") }
+        var referenceImagePath by remember {
+            mutableStateOf(getSharedPreferences("ivy_v4", MODE_PRIVATE).getString("reference_image_path", "") ?: "")
+        }
+        var status by remember { mutableStateOf("Ready for V4 production") }
+        referenceUploadCallback = { path ->
+            if (path.startsWith("ERROR:")) status = "Reference upload failed: " + path.removePrefix("ERROR: ")
+            else { referenceImagePath = path; status = "Reference image uploaded. The V4 renderer will use it in the finished MP4." }
+        }
         var savedPath by remember { mutableStateOf("") }
         MaterialTheme(colorScheme = darkColorScheme(
             primary = Lime, background = Ink, surface = Panel,
@@ -241,8 +290,8 @@ class MainActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("MOBILE STUDIO  •  OFFLINE STORYBOARD + CLOUD VIDEO", color = Muted, fontSize = 10.sp)
+                            Text("IVY CLIPS V4", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
+                            Text("V4 REFERENCE-DRIVEN VIDEO STUDIO", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
@@ -272,7 +321,7 @@ class MainActivity : ComponentActivity() {
                                 placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read. The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
+                            Text("One-time setup: grant Actions read/write and Contents read/write (needed to upload your reference image). The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
                             OutlinedButton(onClick = {
                                 if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
                                     try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
@@ -287,12 +336,63 @@ class MainActivity : ComponentActivity() {
                                     FilterChip(selected = duration == n, onClick = { duration = n }, label = { Text("$n sec") })
                                 }
                             }
+                            Spacer(Modifier.height(18.dp))
+                            Text("VISUAL STYLE", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = styleProfile == "ivy_reference", onClick = { styleProfile = "ivy_reference" }, label = { Text("REFERENCE LOOK") })
+                                FilterChip(selected = styleProfile == "classic_ivy", onClick = { styleProfile = "classic_ivy" }, label = { Text("CLASSIC") })
+                            }
+                            Text("Reference Look applies the V4 colour palette, bean-head characters, cinematic scenes and camera motion to the rendered MP4.", color = Muted, fontSize = 10.sp)
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                enabled = !isProducing && workflow.loadToken().isNotBlank(),
+                                onClick = {
+                                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                        addCategory(Intent.CATEGORY_OPENABLE)
+                                        type = "image/*"
+                                    }
+                                    startActivityForResult(picker, 4104)
+                                },
+                                modifier = Modifier.fillMaxWidth().height(46.dp)
+                            ) { Text("PICK & UPLOAD VISUAL REFERENCE") }
+                            Spacer(Modifier.height(12.dp))
+                            Text("LEAD CHARACTER", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("ivy" to "Ivy", "aloysius" to "Aloysius").forEach { item ->
+                                    FilterChip(selected = leadCharacter == item.first, onClick = { leadCharacter = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("companion" to "Companion", "historian" to "Historian").forEach { item ->
+                                    FilterChip(selected = leadCharacter == item.first, onClick = { leadCharacter = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text("CAMERA MOVEMENT", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("cinematic" to "Cinematic", "action" to "Action").forEach { item ->
+                                    FilterChip(selected = cameraPreset == item.first, onClick = { cameraPreset = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("dramatic" to "Dramatic", "steady" to "Steady").forEach { item ->
+                                    FilterChip(selected = cameraPreset == item.first, onClick = { cameraPreset = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Text(
+                                if (referenceImagePath.isBlank()) "Using the built-in Ivy Clips V4 reference profile."
+                                else if (referenceImagePath.startsWith("ERROR:")) referenceImagePath else "Active reference: $referenceImagePath",
+                                color = Muted, fontSize = 10.sp
+                            )
                             Spacer(Modifier.height(12.dp))
                             OutlinedButton(
                                 enabled = !isProducing && topic.isNotBlank() && script.isNotBlank(),
                                 onClick = {
                                     try {
-                                        val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration)
+                                        val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration, styleProfile, leadCharacter, cameraPreset)
                                         savedPath = saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
                                         status = "Offline storyboard created from your actual script and saved to Pictures → Ivy Clips."
                                     } catch (e: Exception) {
@@ -350,7 +450,7 @@ class MainActivity : ComponentActivity() {
                                     status = "Starting complete video production…"
                                     Thread {
                                         try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken) { message ->
+                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken, styleProfile, referenceImagePath, leadCharacter, cameraPreset) { message ->
                                                 runOnUiThread { status = message }
                                             }
                                             output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
@@ -392,11 +492,13 @@ class MainActivity : ComponentActivity() {
                     listOf(
                         "Script-based offline storyboard" to "Your exact narration is split into timed scenes without internet",
                         "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
-                        "2D animated characters" to "Included in the video renderer",
-                        "Blender 3D environments" to "Included in the video renderer",
+                        "Reusable character library" to "Ivy, Aloysius, Companion and Historian character profiles",
+                        "Storyboard and scene templates" to "Six reusable cinematic shot templates",
+                        "Reference-driven renderer" to "Visual profile changes the MP4 colour grade, character look and camera language",
+                        "Camera and animation presets" to "Push, pull, tracking, orbit, pan, tilt and expressive character actions",
                         "Synthetic voice-over and MP4" to "Generated and saved automatically",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
-                        "Offline MP4 renderer" to "Next implementation stage; current MP4 rendering still uses GitHub Actions"
+                        "Video renderer" to "V4 reference-driven MP4 generation through GitHub Actions"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)

@@ -96,6 +96,29 @@ class VideoWorkflow(private val context: Context) {
         return out.toByteArray()
     }
 
+    fun uploadReferenceImage(bytes: ByteArray, mimeType: String, token: String, status: (String) -> Unit): String {
+        require(bytes.isNotEmpty()) { "The selected reference image is empty." }
+        require(bytes.size <= 8 * 1024 * 1024) { "Choose a reference image smaller than 8 MB." }
+        require(mimeType.startsWith("image/")) { "Choose an image file." }
+        val extension = if (mimeType.equals("image/png", true)) "png" else "jpg"
+        val path = "assets/reference/active_reference.$extension"
+        status("Uploading reference image to the V4 project…")
+        var existingSha = ""
+        try {
+            val current = JSONObject(request("GET", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path + "?ref=ivy-clips-v4/production-kit-integration", token))
+            existingSha = current.optString("sha")
+        } catch (_: Exception) {
+            existingSha = ""
+        }
+        val body = JSONObject()
+            .put("message", "Update Ivy Clips V4 visual reference")
+            .put("content", Base64.encodeToString(bytes, Base64.NO_WRAP))
+            .put("branch", "ivy-clips-v4/production-kit-integration")
+        if (existingSha.isNotBlank()) body.put("sha", existingSha)
+        request("PUT", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path, token, body)
+        return path
+    }
+
     private fun saveMp4(file: File): String {
         val name = "Ivy_Clips_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4"
         val values = ContentValues().apply {
@@ -123,17 +146,20 @@ class VideoWorkflow(private val context: Context) {
         return "Movies/Ivy Clips/" + name
     }
 
-    fun create(topic: String, script: String, seconds: Int, token: String, status: (String) -> Unit): Output {
+    fun create(topic: String, script: String, seconds: Int, token: String, styleProfile: String = "ivy_reference", referenceImage: String = "", leadCharacter: String = "ivy", cameraPreset: String = "cinematic", status: (String) -> Unit): Output {
         val started = System.currentTimeMillis()
         val inputs = JSONObject()
             .put("topic", topic)
             .put("script", script)
             .put("duration", seconds.toString())
-            .put("use_ai", false)
+            .put("style_profile", styleProfile)
+            .put("reference_image", referenceImage)
+            .put("lead_character", leadCharacter)
+            .put("camera_preset", cameraPreset)
             .put("voice", "en-gb")
             .put("speed", "155")
-        request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render.yml/dispatches",
-            token, JSONObject().put("ref", "main").put("inputs", inputs))
+        request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/dispatches",
+            token, JSONObject().put("ref", "ivy-clips-v4/production-kit-integration").put("inputs", inputs))
         status("Job submitted. Waiting for the video renderer…")
 
         var runId = 0L
@@ -144,12 +170,12 @@ class VideoWorkflow(private val context: Context) {
             Thread.sleep(10000)
             if (runId == 0L) {
                 val runs = JSONObject(request("GET",
-                    "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render.yml/runs?branch=main&event=workflow_dispatch&per_page=10",
+                    "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/runs?branch=ivy-clips-v4%2Fproduction-kit-integration&event=workflow_dispatch&per_page=10",
                     token)).optJSONArray("workflow_runs") ?: JSONArray()
                 for (i in 0 until runs.length()) {
                     val run = runs.getJSONObject(i)
                     val created = try { java.time.Instant.parse(run.optString("created_at")).toEpochMilli() } catch (_: Exception) { 0L }
-                    if (created >= started - 30000 && run.optString("head_branch") == "main") {
+                    if (created >= started - 30000 && run.optString("head_branch") == "ivy-clips-v4/production-kit-integration") {
                         runId = run.optLong("id")
                         break
                     }
@@ -163,7 +189,7 @@ class VideoWorkflow(private val context: Context) {
             val state = run.optString("status")
             status(when (state) {
                 "queued" -> "Video job queued…"
-                "in_progress" -> "Generating scenes, 3D backgrounds, animated characters and voice-over…"
+                "in_progress" -> "Rendering V4 reference-driven scenes, characters, camera moves and voice-over…"
                 "completed" -> "Rendering finished. Downloading your MP4…"
                 else -> "Video production: " + state
             })
@@ -181,7 +207,7 @@ class VideoWorkflow(private val context: Context) {
         var zipUrl = ""
         for (i in 0 until artifacts.length()) {
             val item = artifacts.getJSONObject(i)
-            if (item.optString("name") == "ivy-clips-3-video-and-storyboard") {
+            if (item.optString("name") == "ivy-clips-v4-video-and-storyboard") {
                 zipUrl = item.optString("archive_download_url")
                 break
             }
@@ -195,12 +221,12 @@ class VideoWorkflow(private val context: Context) {
             var entry = input.nextEntry
             while (entry != null) {
                 when (entry.name.substringAfterLast('/')) {
-                    "ivy-clips.mp4" -> {
+                    "ivy-clips-v4.mp4" -> {
                         val out = File(context.cacheDir, "ivy-clips-finished.mp4")
                         out.outputStream().use { input.copyTo(it) }
                         mp4 = out
                     }
-                    "storyboard.json" -> {
+                    "storyboard-v4.json" -> {
                         val out = File(context.cacheDir, "ivy-clips-finished-storyboard.json")
                         out.outputStream().use { input.copyTo(it) }
                         storyboard = out

@@ -1,0 +1,44 @@
+name: Ivy Clips V4 - CI
+on:
+  push:
+    branches: [ivy-clips-v4/production-kit-integration]
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/**"
+      - "data/v4_*.json"
+      - "tests/**"
+      - ".github/workflows/**"
+jobs:
+  v4-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install -r requirements.txt
+      - name: Compile and test
+        run: |
+          python -m compileall -q engine tests
+          python -m unittest discover -s tests -p 'test_v4_*.py'
+          python -m json.tool data/v4_characters.json >/dev/null
+          python -m json.tool data/v4_scene_templates.json >/dev/null
+          python -m json.tool data/v4_style_profiles.json >/dev/null
+      - name: Renderer smoke test
+        run: |
+          cat > /tmp/smoke.json <<'JSON'
+          {"version":4,"style_profile":"ivy_reference","scenes":[
+            {"duration":1.2,"heading":"TEST","narration":"A quick rendering test.","template_id":"character_dialogue","environment":"studio","character_ids":["ivy"],"action":"talk","camera":"push_in","camera_easing":"smoother"},
+            {"duration":1.2,"heading":"TEST TWO","narration":"The camera moves and the character reacts.","template_id":"discovery_reveal","environment":"railway","character_ids":["ivy","aloysius"],"character_positions":[0.32,0.68],"action":"react","expression":"surprised","camera":"orbit_right","props":["reveal_object"]}
+          ]}
+          JSON
+          python -m engine.v4_renderer --storyboard /tmp/smoke.json --output /tmp/v4-smoke.mp4 --target-duration 60
+          test -s /tmp/v4-smoke.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 /tmp/v4-smoke.mp4 | grep -Fx "1080x1920"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/v4-smoke.mp4

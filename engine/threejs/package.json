@@ -1,0 +1,13 @@
+{
+  "name": "ivy-clips-threejs-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0",
+    "three": "^0.180.0"
+  }
+}
