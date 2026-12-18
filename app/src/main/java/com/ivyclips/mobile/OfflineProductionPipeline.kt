@@ -35,13 +35,31 @@ class OfflineProductionPipeline(private val context: Context) {
         val width = 720
         val height = 1280
         val frameTotal = durationSeconds * fps
+        require(scenes.isNotEmpty()) { "Storyboard contains no scenes." }
+        require(frameTotal >= scenes.size) { "Video has fewer frames than storyboard scenes." }
         val renderer = OfflineSceneRenderer(width, height)
         val frames = sequence {
+            val total = frameTotal.toLong()
+            val sceneTotal = scenes.size.toLong()
             for (frame in 0 until frameTotal) {
-                val sceneIndex = ((frame.toLong() * scenes.size) / frameTotal).toInt().coerceAtMost(scenes.lastIndex)
-                val start = sceneIndex * frameTotal / scenes.size
-                val end = ((sceneIndex + 1) * frameTotal / scenes.size).coerceAtLeast(start + 1)
-                yield(renderer.renderFrame(scenes[sceneIndex], frame - start, end - start))
+                // Scene selection uses floor(frame * sceneCount / totalFrames).
+                // Its matching boundaries must therefore use CEILING, not floor:
+                // otherwise the last frame before a fractional boundary is assigned
+                // to the previous scene but falls just outside that scene's frameCount.
+                val frameLong = frame.toLong()
+                val sceneIndex = ((frameLong * sceneTotal) / total)
+                    .toInt()
+                    .coerceIn(0, scenes.lastIndex)
+                val sceneNumber = sceneIndex.toLong()
+                val start = ((sceneNumber * total + sceneTotal - 1L) / sceneTotal).toInt()
+                val end = (((sceneNumber + 1L) * total + sceneTotal - 1L) / sceneTotal).toInt()
+                val sceneFrameCount = end - start
+                val localFrameIndex = frame - start
+
+                check(sceneFrameCount > 0 && localFrameIndex in 0 until sceneFrameCount) {
+                    "Invalid frame window for scene ${sceneIndex + 1}: frame ${localFrameIndex + 1} of ${sceneFrameCount}."
+                }
+                yield(renderer.renderFrame(scenes[sceneIndex], localFrameIndex, sceneFrameCount))
             }
         }
 
