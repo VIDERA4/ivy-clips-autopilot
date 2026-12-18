@@ -219,7 +219,7 @@ def main():
     parser.add_argument("--storyboard", required=True)
     parser.add_argument("--output", default="dist/ivy-clips.mp4")
     parser.add_argument("--voice", default="en-gb")
-    parser.add_argument("--speed", type=int, default=155)
+    parser.add_argument("--speed", type=int, default=155)\n    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")
     parser.add_argument("--target-duration", type=int, choices=[60, 75, 90], default=60)
     parser.add_argument("--background-dir", default="dist/backgrounds")
     args = parser.parse_args()
@@ -239,7 +239,7 @@ def main():
         for i, scene in enumerate(scenes):
             wav = tmp / f"speech_{i:03d}.wav"
             text = str(scene.get("narration") or scene.get("caption") or "")
-            speak(text, wav, args.voice, args.speed)
+            speak(text, wav, args.voice, args.speed, args.tts_provider)
             speech = duration_wav(wav)
             duration = max(float(scene.get("duration", requested)), speech + 0.35)
             audio_files.append(wav)
