@@ -7,6 +7,11 @@ on:
         required: true
         default: "The rise of artificial intelligence"
         type: string
+      script:
+        description: Optional exact narration script. Leave blank to use topic-based planning.
+        required: false
+        default: ""
+        type: string
       duration:
         description: Target video length
         required: true
@@ -29,6 +34,14 @@ on:
         options:
           - en-gb
           - en-us
+      tts_provider:
+        description: Narration engine. ElevenLabs requires ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID repository secrets.
+        required: true
+        default: offline
+        type: choice
+        options:
+          - offline
+          - elevenlabs
       speed:
         description: Narration speed (words per minute)
         required: true
@@ -75,10 +88,11 @@ jobs:
           TOPIC: ${{ inputs.topic }}
           DURATION: ${{ inputs.duration }}
           USE_AI: ${{ inputs.use_ai }}
+          SCRIPT: ${{ inputs.script }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           args=(--topic "$TOPIC" --duration "$DURATION" --output dist/storyboard.json)
-          if [[ "$USE_AI" == "true" ]]; then args+=(--ai); fi
+          if [[ -n "$SCRIPT" ]]; then printf "%s" "$SCRIPT" > dist/creator-script.txt; args+=(--script-file dist/creator-script.txt); elif [[ "$USE_AI" == "true" ]]; then args+=(--ai); fi
           python -m engine.storyboard "${args[@]}"
       - name: Render 60-90 second hybrid video
         shell: bash
@@ -86,6 +100,10 @@ jobs:
           DURATION: ${{ inputs.duration }}
           VOICE: ${{ inputs.voice }}
           SPEED: ${{ inputs.speed }}
+          TTS_PROVIDER: ${{ inputs.tts_provider }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: ${{ secrets.ELEVENLABS_MODEL_ID }}
         run: |
           python -m engine.render \
             --storyboard dist/storyboard.json \
@@ -93,6 +111,7 @@ jobs:
             --target-duration "$DURATION" \
             --voice "$VOICE" \
             --speed "$SPEED" \
+            --tts-provider "$TTS_PROVIDER" \
             --background-dir dist/backgrounds
       - name: Upload video and editable storyboard
         uses: actions/upload-artifact@v4
