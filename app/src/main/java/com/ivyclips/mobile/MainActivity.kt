@@ -31,9 +31,10 @@ class MainActivity : ComponentActivity() {
         setContent { IvyClipsApp() }
     }
 
-    private fun buildOfflineStoryboard(topic: String, seconds: Int): File {
+    private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int): File {
         val count = seconds / 7
         val scenes = JSONArray()
+        val scriptWords = script.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         val beats = listOf(
             "THE HOOK" to "Open with a surprising question about %s.",
             "THE BEGINNING" to "Introduce the background and explain where the story started.",
@@ -46,11 +47,15 @@ class MainActivity : ComponentActivity() {
         )
         for (i in 0 until count) {
             val beat = beats[i % beats.size]
+            val start = i * scriptWords.size / count
+            val end = (i + 1) * scriptWords.size / count
+            val narration = if (scriptWords.isNotEmpty()) scriptWords.subList(start, end).joinToString(" ") else beat.second.replace("%s", topic)
+            val caption = narration.split(Regex("\\s+")).take(10).joinToString(" ")
             scenes.put(JSONObject()
                 .put("duration", seconds.toDouble() / count)
-                .put("heading", beat.first)
-                .put("caption", beat.second.replace("%s", topic))
-                .put("narration", beat.second.replace("%s", topic))
+                .put("heading", if (scriptWords.isNotEmpty()) "THE STORY — ${i + 1}" else beat.first)
+                .put("caption", caption)
+                .put("narration", narration)
                 .put("environment", listOf("studio","city","office","warehouse","street","home")[i % 6])
                 .put("action", listOf("talk","walk","think","point","explain","celebrate")[i % 6])
                 .put("camera", listOf("push_in","pan_left","static","pan_right","pull_out")[i % 5])
@@ -67,6 +72,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun IvyClipsApp() {
         var topic by remember { mutableStateOf("") }
+        var script by remember { mutableStateOf("") }
         var duration by remember { mutableIntStateOf(60) }
         var status by remember { mutableStateOf("Ready to create offline") }
         var savedPath by remember { mutableStateOf("") }
@@ -89,7 +95,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(30.dp))
                     Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
-                    Text("Create a storyboard without GitHub, cloud rendering or an internet connection.", color = Muted, fontSize = 14.sp)
+                    Text("Plan scenes offline, or paste your own narration script to keep your words in the video.", color = Muted, fontSize = 14.sp)
                     Spacer(Modifier.height(25.dp))
                     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
                         Column(Modifier.padding(18.dp)) {
@@ -98,6 +104,13 @@ class MainActivity : ComponentActivity() {
                             OutlinedTextField(value = topic, onValueChange = { topic = it }, modifier = Modifier.fillMaxWidth(),
                                 placeholder = { Text("e.g. The rise of artificial intelligence") },
                                 minLines = 2, shape = RoundedCornerShape(14.dp),
+                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
+                            Spacer(Modifier.height(18.dp))
+                            Text("YOUR SCRIPT (OPTIONAL)", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedTextField(value = script, onValueChange = { script = it }, modifier = Modifier.fillMaxWidth(),
+                                placeholder = { Text("Paste your exact narration here. Ivy Clips will divide it into scenes without rewriting it.") },
+                                minLines = 5, shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
@@ -111,7 +124,7 @@ class MainActivity : ComponentActivity() {
                             Button(onClick = {
                                 if (topic.isBlank()) status = "Enter a topic first."
                                 else try {
-                                    val file = buildOfflineStoryboard(topic.trim(), duration)
+                                    val file = buildOfflineStoryboard(topic.trim(), script, duration)
                                     savedPath = file.absolutePath
                                     status = "Storyboard saved on this phone."
                                 } catch (e: Exception) { status = "Could not save storyboard: ${e.message}" }
