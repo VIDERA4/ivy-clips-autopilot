@@ -96,6 +96,29 @@ class VideoWorkflow(private val context: Context) {
         return out.toByteArray()
     }
 
+    fun uploadReferenceImage(bytes: ByteArray, mimeType: String, token: String, status: (String) -> Unit): String {
+        require(bytes.isNotEmpty()) { "The selected reference image is empty." }
+        require(bytes.size <= 8 * 1024 * 1024) { "Choose a reference image smaller than 8 MB." }
+        require(mimeType.startsWith("image/")) { "Choose an image file." }
+        val extension = if (mimeType.equals("image/png", true)) "png" else "jpg"
+        val path = "assets/reference/active_reference.$extension"
+        status("Uploading reference image to the V4 project…")
+        var existingSha = ""
+        try {
+            val current = JSONObject(request("GET", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path + "?ref=main", token))
+            existingSha = current.optString("sha")
+        } catch (_: Exception) {
+            existingSha = ""
+        }
+        val body = JSONObject()
+            .put("message", "Update Ivy Clips V4 visual reference")
+            .put("content", Base64.encodeToString(bytes, Base64.NO_WRAP))
+            .put("branch", "main")
+        if (existingSha.isNotBlank()) body.put("sha", existingSha)
+        request("PUT", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path, token, body)
+        return path
+    }
+
     private fun saveMp4(file: File): String {
         val name = "Ivy_Clips_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4"
         val values = ContentValues().apply {
@@ -123,13 +146,14 @@ class VideoWorkflow(private val context: Context) {
         return "Movies/Ivy Clips/" + name
     }
 
-    fun create(topic: String, script: String, seconds: Int, token: String, styleProfile: String = "ivy_reference", status: (String) -> Unit): Output {
+    fun create(topic: String, script: String, seconds: Int, token: String, styleProfile: String = "ivy_reference", referenceImage: String = "", status: (String) -> Unit): Output {
         val started = System.currentTimeMillis()
         val inputs = JSONObject()
             .put("topic", topic)
             .put("script", script)
             .put("duration", seconds.toString())
             .put("style_profile", styleProfile)
+            .put("reference_image", referenceImage)
             .put("voice", "en-gb")
             .put("speed", "155")
         request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/dispatches",
