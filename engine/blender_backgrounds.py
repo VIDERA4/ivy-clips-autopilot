@@ -1,6 +1,7 @@
 """Render reusable low-poly 3D environments for 2D-over-3D Shorts."""
 import argparse
 import math
+import sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
@@ -157,13 +158,13 @@ def setup_scene(kind):
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "Medium High Contrast" if hasattr(scene.view_settings, "look") else "None"
     scene.render.image_settings.color_mode = "RGB"
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
-    args = parser.parse_args()
+    argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    args = parser.parse_args(argv)
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     for kind in PALETTES:
