@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Spacer(Modifier.height(30.dp))
-                    Text("Your next story.\\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
                     Text("Create a storyboard without GitHub, cloud rendering or an internet connection.", color = Muted, fontSize = 14.sp)
                     Spacer(Modifier.height(25.dp))
