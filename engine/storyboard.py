@@ -69,14 +69,14 @@ Aim for about {int(duration*2.2)} to {int(duration*2.5)} spoken words total.
 Do not invent real-world facts, dates, statistics or quotations. If the topic is factual,
 use cautious language and mark claims that need source verification in a final note.
 Return JSON only with title and scenes."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"}
     }
     req = urllib.request.Request(
         url, data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"}, method="POST"
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST"
     )
     with urllib.request.urlopen(req, timeout=90) as response:
         data = json.loads(response.read().decode("utf-8"))
