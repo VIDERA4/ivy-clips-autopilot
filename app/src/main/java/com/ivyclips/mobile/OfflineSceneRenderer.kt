@@ -77,8 +77,13 @@ class OfflineSceneRenderer(
     private fun drawEnvironment(canvas: Canvas, environment: String, phase: Float) {
         canvas.drawColor(ink)
         paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(31, 42, 61)
+        paint.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, height * 0.72f,
+            Color.rgb(22, 30, 47), Color.rgb(49, 63, 85),
+            android.graphics.Shader.TileMode.CLAMP
+        )
         canvas.drawRect(0f, 0f, width.toFloat(), height * 0.72f, paint)
+        paint.shader = null
         paint.color = Color.rgb(21, 27, 39)
         canvas.drawRect(0f, height * 0.72f, width.toFloat(), height.toFloat(), paint)
 
@@ -105,8 +110,13 @@ class OfflineSceneRenderer(
             }
         }
 
-        paint.color = Color.argb(45, 183, 243, 107)
-        canvas.drawCircle(width * 0.78f, height * 0.18f, width * 0.25f, paint)
+        paint.shader = android.graphics.RadialGradient(
+            width * 0.78f, height * 0.18f, width * 0.28f,
+            Color.argb(75, 183, 243, 107), Color.TRANSPARENT,
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(width * 0.78f, height * 0.18f, width * 0.28f, paint)
+        paint.shader = null
     }
 
     /** Adds a perspective floor grid to give the illustrated rooms and streets depth. */
@@ -258,6 +268,8 @@ class OfflineSceneRenderer(
         }
         canvas.drawLine(0f, -18f + y, -68f + stride, 125f + y, stroke)
         canvas.drawLine(0f, -18f + y, 68f - stride, 125f + y, stroke)
+        paint.color = Color.argb(85, 0, 0, 0)
+        canvas.drawOval(RectF(-105f, 132f, 105f, 164f), paint)
         paint.color = Color.argb(180, 255, 255, 255)
         canvas.drawCircle(-18f, -255f + y, 5f, paint)
         canvas.drawCircle(18f, -255f + y, 5f, paint)
