@@ -21,12 +21,14 @@ def build(topic,script,seconds,style_profile="ivy_reference",lead_character="ivy
    "steady":["static","pan_left","static","pan_right","static","slow_dolly"]
   }
   camera=camera_sets.get(camera_preset,camera_sets["cinematic"])[i%6]
-  cast=[lead_character] if i%4 in (0,1,3) else [lead_character,"aloysius" if lead_character!="aloysius" else "companion"]
+  template_id=TEMPLATES[i%len(TEMPLATES)]
+  cast=[] if template_id=="object_insert" else ([lead_character] if i%4 in (0,1,3) else [lead_character,"aloysius" if lead_character!="aloysius" else "companion"])
+  positions=[] if not cast else ([.32,.69] if len(cast)>1 else [.5])
   scenes.append({
    "id":f"scene_{i+1:02d}","duration":seconds/n,
    "heading":["THE HOOK","THE SETUP","THE FIRST TURN","THE DISCOVERY","THE REVEAL","THE CONSEQUENCE","THE LESSON","THE PAYOFF","THE DETAIL","WHY IT MATTERS","THE FINAL TURN","THE LAST WORD"][i],
    "narration":narration,"caption":narration[:110],"show_caption":False,
-   "template_id":TEMPLATES[i%len(TEMPLATES)],
+   "template_id":template_id,
    "environment":["railway","city","studio","warehouse","street","mountains","laboratory","castle"][i%8],
    "character_ids":cast,
    "character_positions":[.5] if i%4 in (0,1,3) else [.32,.69],
