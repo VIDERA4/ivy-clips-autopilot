@@ -33,7 +33,7 @@ jobs:
       - name: Install Three.js and headless browser
         working-directory: engine/threejs
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Run JavaScript motion tests
         working-directory: engine/threejs
