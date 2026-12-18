@@ -2,6 +2,7 @@ import math
 import unittest
 
 from engine.threejs.timing import build_timing_map
+from engine.threejs.qa import validate_project
 
 
 class AudioTimingTests(unittest.TestCase):
@@ -62,6 +63,12 @@ class AudioTimingTests(unittest.TestCase):
             build_timing_map(story, [0.5], fps=0)
         with self.assertRaisesRegex(ValueError, "cannot be negative"):
             build_timing_map(story, [0.5], pad=-0.1)
+
+    def test_project_qa_still_detects_missing_scene_assets(self):
+        story = {"scenes": [{"duration": 1, "narration": "hello", "environment": "city", "camera": "push_in", "action": "talk"}]}
+        result = validate_project(story, {"scene_count": 1}, [])
+        self.assertFalse(result["passed"])
+        self.assertIn("No rendered frame assets were produced.", result["errors"])
 
     def test_rejects_invalid_durations_and_empty_narration(self):
         with self.assertRaisesRegex(ValueError, "finite number"):
