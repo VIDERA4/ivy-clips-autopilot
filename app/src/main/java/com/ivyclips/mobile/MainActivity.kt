@@ -80,6 +80,33 @@ class MainActivity : ComponentActivity() {
         return out
     }
 
+    private fun saveVoiceoverToGallery(audioFile: File): String {
+        val name = "Ivy_Clips_Voiceover_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".wav"
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, name)
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/wav")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/Ivy Clips")
+                put(MediaStore.Audio.Media.IS_PENDING, 1)
+            }
+        }
+        val uri = contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("Gallery could not create an audio entry.")
+        try {
+            contentResolver.openOutputStream(uri)?.use { output ->
+                audioFile.inputStream().use { it.copyTo(output) }
+            } ?: throw IllegalStateException("Could not open the voice-over output stream.")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val ready = ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }
+                contentResolver.update(uri, ready, null, null)
+            }
+        } catch (error: Exception) {
+            contentResolver.delete(uri, null, null)
+            throw error
+        }
+        return "Music/Ivy Clips/$name"
+    }
+
     /**
      * Exports a visual storyboard sheet to the public Pictures/Ivy Clips gallery folder.
      * MediaStore handles gallery indexing; Android 10+ does not need storage permission.
@@ -197,6 +224,7 @@ class MainActivity : ComponentActivity() {
         val workflow = remember { VideoWorkflow(this@MainActivity) }
         var githubToken by remember { mutableStateOf(workflow.loadToken()) }
         var isProducing by remember { mutableStateOf(false) }
+        var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
         var status by remember { mutableStateOf("Ready to create offline") }
         var savedPath by remember { mutableStateOf("") }
@@ -272,8 +300,34 @@ class MainActivity : ComponentActivity() {
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp)
                             ) { Text("CREATE OFFLINE STORYBOARD") }
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                enabled = !isProducing && !isVoiceoverProducing && script.isNotBlank(),
+                                onClick = {
+                                    isVoiceoverProducing = true
+                                    status = "Checking for an installed offline English (UK) voice…"
+                                    Thread {
+                                        try {
+                                            val audio = OfflineVoiceGenerator(this@MainActivity)
+                                                .synthesizeBritishEnglish(script.trim(), File(cacheDir, "ivy-offline-voiceover.wav"))
+                                            val path = saveVoiceoverToGallery(audio)
+                                            runOnUiThread {
+                                                savedPath = path
+                                                status = "Offline voice-over created and saved to Music → Ivy Clips."
+                                                isVoiceoverProducing = false
+                                            }
+                                        } catch (e: Exception) {
+                                            runOnUiThread {
+                                                status = "Offline voice-over unavailable: " + e.message
+                                                isVoiceoverProducing = false
+                                            }
+                                        }
+                                    }.start()
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                            ) { Text(if (isVoiceoverProducing) "GENERATING OFFLINE VOICE…" else "GENERATE OFFLINE VOICE-OVER") }
                             Spacer(Modifier.height(12.dp))
-                            Button(enabled = !isProducing, onClick = {
+                            Button(enabled = !isProducing && !isVoiceoverProducing, onClick = {
                                 val savedToken = workflow.loadToken()
                                 if (topic.isBlank()) status = "Enter a video topic first."
                                 else if (script.isBlank()) status = "Paste your complete voice-over script first."
@@ -328,6 +382,7 @@ class MainActivity : ComponentActivity() {
                         "2D animated characters" to "Included in the video renderer",
                         "Blender 3D environments" to "Included in the video renderer",
                         "Synthetic voice-over and MP4" to "Generated and saved automatically",
+                        "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
                         "Offline MP4 renderer" to "Next implementation stage; current MP4 rendering still uses GitHub Actions"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
