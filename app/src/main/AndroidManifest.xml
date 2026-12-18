@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Offline-first build: no INTERNET permission is requested. -->
     <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Ivy Clips" android:allowBackup="false" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
