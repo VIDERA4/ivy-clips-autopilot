@@ -58,8 +58,17 @@ jobs:
           sudo apt-get install -y ffmpeg espeak-ng blender
       - name: Install Python dependencies
         run: python -m pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m compileall -q engine
       - name: Render reusable true 3D environment plates
-        run: blender --background --python engine/blender_backgrounds.py -- --output dist/backgrounds
+        run: |
+          blender --background --python engine/blender_backgrounds.py -- --output dist/backgrounds
+          test -f dist/backgrounds/city.png
+          test -f dist/backgrounds/office.png
+          test -f dist/backgrounds/studio.png
+          test -f dist/backgrounds/home.png
+          test -f dist/backgrounds/street.png
+          test -f dist/backgrounds/warehouse.png
       - name: Generate storyboard from topic
         shell: bash
         env:
