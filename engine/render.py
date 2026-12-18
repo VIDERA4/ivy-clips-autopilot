@@ -248,7 +248,7 @@ def main():
     parser.add_argument("--output", default="dist/ivy-clips.mp4")
     parser.add_argument("--voice", default="en-gb")
     parser.add_argument("--speed", type=int, default=155)
-    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")\n    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")
+    parser.add_argument("--tts-provider", choices=["offline", "elevenlabs"], default="offline", help="Optional premium ElevenLabs narration.")
     parser.add_argument("--target-duration", type=int, choices=[60, 75, 90], default=60)
     parser.add_argument("--background-dir", default="dist/backgrounds")
     args = parser.parse_args()
