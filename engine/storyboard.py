@@ -140,6 +140,9 @@ def main():
     args = parser.parse_args()
     if args.ai and os.environ.get("GEMINI_API_KEY"):
         result = gemini_story(args.topic, args.duration, args.model)
+    elif args.script_file:
+        script = Path(args.script_file).read_text(encoding="utf-8")
+        result = script_story(args.topic, script, args.duration)
     else:
         result = offline_story(args.topic, args.duration)
         if args.ai:
