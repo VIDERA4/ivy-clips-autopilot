@@ -53,3 +53,16 @@ The V5 Three.js scene renderer now has an upgraded visual foundation:
 - Stable character colour selection derived from character IDs to reduce appearance changes when scene ordering changes.
 
 **Status:** code is committed on the V5 development branch. The Three.js CI and smoke-render checks are running; this milestone is not complete until the browser render, visual contact sheet and QA report have been inspected. V4 and main remain unchanged.
+
+
+## Milestone 2 progress — Audio timing
+
+The audio timeline now uses one shared frame clock:
+- Each scene is allocated enough whole video frames for the longer of its storyboard duration or measured narration plus padding.
+- Scene start/end frame indices are contiguous, so rounding cannot introduce frame gaps or overlaps.
+- Audio segment boundaries are derived from those same frame indices at 48 kHz.
+- The renderer resamples narration, pads and trims each segment to its exact allocated sample count, and checks the assembled audio duration against the video timeline.
+- The render fails if the captured frame count differs from the timing map.
+- Regression coverage checks narration expansion, contiguous frame boundaries, audio sample alignment, and invalid timing input.
+
+**Verification:** Core timing checks passed in an isolated Python run. The repository's GitHub Actions browser render has not yet produced a run/artifact for this commit, so end-to-end MP4 synchronization is still awaiting CI verification. Keep Milestone 2 marked implementation-complete / verification-pending until that render is inspected.
