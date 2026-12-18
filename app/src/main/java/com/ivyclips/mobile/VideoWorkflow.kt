@@ -138,7 +138,9 @@ class VideoWorkflow(private val context: Context) {
 
         var runId = 0L
         var finished = false
-        repeat(270) {
+        var attempts = 0
+        while (attempts < 270 && !finished) {
+            attempts++
             Thread.sleep(10000)
             if (runId == 0L) {
                 val runs = JSONObject(request("GET",
@@ -154,7 +156,7 @@ class VideoWorkflow(private val context: Context) {
                 }
                 if (runId == 0L) {
                     status("Waiting for GitHub Actions to start…")
-                    return@repeat
+                    continue
                 }
             }
             val run = JSONObject(request("GET", "/repos/VIDERA4/ivy-clips-autopilot/actions/runs/" + runId, token))
@@ -169,7 +171,6 @@ class VideoWorkflow(private val context: Context) {
                 if (run.optString("conclusion") != "success")
                     throw IllegalStateException("The video build failed. Open GitHub Actions to view its log.")
                 finished = true
-                return@repeat
             }
         }
         if (!finished || runId == 0L) throw IllegalStateException("Video production timed out. Check GitHub Actions.")
