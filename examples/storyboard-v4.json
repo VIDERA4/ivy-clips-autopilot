@@ -1,0 +1,16 @@
+{
+  "version":4,
+  "title":"Ivy Clips V4 cinematic sample",
+  "duration_target":60,
+  "style_profile":"ivy_reference",
+  "scenes":[
+    {"duration":7.5,"heading":"THE HOOK","narration":"A tiny decision can change the direction of an entire story.","template_id":"cinematic_establishing","environment":"railway","character_ids":["ivy"],"character_positions":[0.5],"action":"react","expression":"surprised","camera":"push_in","camera_easing":"ease_out","lighting":"golden_hour"},
+    {"duration":7.5,"heading":"THE SETUP","narration":"First, meet the person standing at the centre of the mystery.","template_id":"character_dialogue","environment":"studio","character_ids":["ivy","aloysius"],"character_positions":[0.32,0.68],"action":"explain","expression":"curious","camera":"slow_dolly","camera_easing":"smoother","lighting":"soft_key"},
+    {"duration":7.5,"heading":"THE FIRST TURN","narration":"Then the evidence begins to point somewhere unexpected.","template_id":"discovery_reveal","environment":"warehouse","character_ids":["aloysius"],"character_positions":[0.42],"action":"point","expression":"determined","camera":"orbit_right","lighting":"dramatic_rim","props":["reveal_object"]},
+    {"duration":7.5,"heading":"THE WALK","narration":"Every new clue moves the story closer to its answer.","template_id":"action_walk","environment":"street","character_ids":["ivy"],"character_positions":[0.5],"action":"walk","expression":"determined","camera":"tracking_right","lighting":"daylight"},
+    {"duration":7.5,"heading":"THE REACTION","narration":"But the most important detail is the one nobody noticed.","template_id":"reaction_closeup","environment":"home","character_ids":["ivy"],"character_positions":[0.5],"action":"react","expression":"surprised","camera":"push_in","lighting":"soft_key"},
+    {"duration":7.5,"heading":"THE OBJECT","narration":"One object makes the whole explanation suddenly clear.","template_id":"object_insert","environment":"laboratory","character_ids":[],"camera":"push_in","lighting":"spotlight","props":["hero_object"]},
+    {"duration":7.5,"heading":"THE LESSON","narration":"The lesson is simple: details can change what we think we know.","template_id":"character_dialogue","environment":"mountains","character_ids":["aloysius"],"character_positions":[0.5],"action":"explain","expression":"happy","camera":"slow_dolly","lighting":"golden_hour"},
+    {"duration":7.5,"heading":"THE PAYOFF","narration":"And that is why this story is worth remembering.","template_id":"cinematic_establishing","environment":"castle","character_ids":["ivy","aloysius"],"character_positions":[0.34,0.68],"action":"celebrate","expression":"happy","camera":"pull_out","lighting":"dramatic_rim"}
+  ]
+}
