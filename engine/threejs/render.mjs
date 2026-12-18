@@ -3,6 +3,7 @@ import path from "node:path";
 import os from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {spawnSync,execFileSync} from "node:child_process";
+import {createServer} from "node:http";
 import {chromium} from "playwright";
 
 const here=path.dirname(fileURLToPath(import.meta.url));
@@ -14,6 +15,7 @@ const voice=args.voice||"en-gb",speed=String(args.speed||155);
 const storyboard=JSON.parse(fs.readFileSync(storyboardPath,"utf8"));
 if(!Array.isArray(storyboard.scenes)||!storyboard.scenes.length)throw new Error("Storyboard has no scenes.");
 const work=fs.mkdtempSync(path.join(os.tmpdir(),"ivy-threejs-"));
+let staticServer;
 const framesDir=path.join(work,"frames");fs.mkdirSync(framesDir);
 const wavs=[],voiceDurations=[];
 function run(cmd,argv){const r=spawnSync(cmd,argv,{encoding:"utf8"});if(r.status!==0)throw new Error(`${cmd} failed: ${r.stderr||r.stdout}`);return r.stdout.trim();}
@@ -29,9 +31,20 @@ try{
  fs.writeFileSync(durationsJson,JSON.stringify(voiceDurations));
  run("python",[path.join(here,"timing.py"),"--storyboard",storyboardPath,"--voice-durations-json",durationsJson,"--output",timingPath,"--fps",String(fps)]);
  const timing=JSON.parse(fs.readFileSync(timingPath,"utf8"));
+ staticServer=createServer((req,res)=>{
+  const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
+  const target=path.resolve(here,"."+pathname);
+  if(!target.startsWith(here)){res.writeHead(403);res.end("Forbidden");return;}
+  const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json"};
+  fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);res.end("Not found");return;}res.writeHead(200,{"Content-Type":types[path.extname(target)]||"application/octet-stream","Access-Control-Allow-Origin":"*"});res.end(data);});
+ });
+ await new Promise(resolve=>staticServer.listen(0,"127.0.0.1",resolve));
+ const port=staticServer.address().port;
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
  const page=await browser.newPage({viewport:{width:432,height:768},deviceScaleFactor:1});
- await page.goto(pathToFileURL(path.join(here,"renderer.html")).href);
+ page.on("pageerror",error=>console.error("Renderer page error:",error.message));
+ page.on("console",message=>{if(message.type()==="error")console.error("Renderer console:",message.text());});
+ await page.goto(`http://127.0.0.1:${port}/renderer.html`);
  await page.waitForFunction(()=>window.__IVY_READY__===true,{timeout:30000});
  const framePaths=[],previewPaths=[];let globalFrame=0;
  for(let i=0;i<storyboard.scenes.length;i++){
@@ -71,4 +84,4 @@ try{
  const qaOut=path.join(outDir,base+"-qa.json");
  run("python",[path.join(here,"qa.py"),"--video",output,"--storyboard",storyboardPath,"--timing",timingPath,"--frames-json",framesJson,"--output",qaOut]);
  console.log(JSON.stringify({output,contact_sheet:sheet,timing:timingOut,qa:qaOut,frames:framePaths.length,preview_frames:previewPaths.length,duration_seconds:timing.total_seconds},null,2));
-}finally{fs.rmSync(work,{recursive:true,force:true});}
+}finally{if(staticServer)await new Promise(resolve=>staticServer.close(resolve));fs.rmSync(work,{recursive:true,force:true});}
