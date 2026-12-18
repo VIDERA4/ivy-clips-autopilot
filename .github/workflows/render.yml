@@ -27,21 +27,21 @@ on:
         default: false
         type: boolean
       voice:
-        description: Offline narration voice
+        description: Piper neural narration voice
         required: true
-        default: en-gb
+        default: en_GB-alan-medium
         type: choice
         options:
-          - en-gb
-          - en-us
+          - en_GB-alan-medium
+          - en_US-lessac-medium
       tts_provider:
-        description: Narration engine. ElevenLabs requires ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID repository secrets.
+        description: Free Piper neural narration or lightweight offline eSpeak NG.
         required: true
-        default: offline
+        default: piper
         type: choice
         options:
+          - piper
           - offline
-          - elevenlabs
       speed:
         description: Narration speed (words per minute)
         required: true
@@ -101,15 +101,14 @@ jobs:
           VOICE: ${{ inputs.voice }}
           SPEED: ${{ inputs.speed }}
           TTS_PROVIDER: ${{ inputs.tts_provider }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-          ELEVENLABS_MODEL_ID: ${{ secrets.ELEVENLABS_MODEL_ID }}
+          PIPER_VOICE: ${{ inputs.voice }}
         run: |
           python -m engine.render \
             --storyboard dist/storyboard.json \
             --output dist/ivy-clips.mp4 \
             --target-duration "$DURATION" \
-            --voice "$VOICE" \
+            --voice en-gb \
+            --piper-voice "$PIPER_VOICE" \
             --speed "$SPEED" \
             --tts-provider "$TTS_PROVIDER" \
             --background-dir dist/backgrounds
