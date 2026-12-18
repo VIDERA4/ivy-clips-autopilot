@@ -6,9 +6,8 @@ import {spawnSync,execFileSync} from "node:child_process";
 import {chromium} from "playwright";
 
 const here=path.dirname(fileURLToPath(import.meta.url));
-const root=path.resolve(here,"../..");
 const args=Object.fromEntries(process.argv.slice(2).map((v,i,a)=>v.startsWith("--")?[v.slice(2),a[i+1]]:null).filter(Boolean));
-const required=["storyboard","output"];for(const k of required)if(!args[k])throw new Error(`Missing --${k}`);
+for(const k of ["storyboard","output"])if(!args[k])throw new Error(`Missing --${k}`);
 const storyboardPath=path.resolve(args.storyboard), output=path.resolve(args.output);
 const fps=Number(args.fps||15),width=Number(args.width||1080),height=Number(args.height||1920);
 const voice=args.voice||"en-gb",speed=String(args.speed||155);
@@ -17,7 +16,7 @@ if(!Array.isArray(storyboard.scenes)||!storyboard.scenes.length)throw new Error(
 const work=fs.mkdtempSync(path.join(os.tmpdir(),"ivy-threejs-"));
 const framesDir=path.join(work,"frames");fs.mkdirSync(framesDir);
 const wavs=[],voiceDurations=[];
-function run(cmd,argv,opts={}){const r=spawnSync(cmd,argv,{encoding:"utf8",...opts});if(r.status!==0)throw new Error(`${cmd} failed: ${r.stderr||r.stdout}`);return r.stdout.trim();}
+function run(cmd,argv){const r=spawnSync(cmd,argv,{encoding:"utf8"});if(r.status!==0)throw new Error(`${cmd} failed: ${r.stderr||r.stdout}`);return r.stdout.trim();}
 function durationOf(wav){return Number(run("ffprobe",["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",wav]));}
 try{
  for(let i=0;i<storyboard.scenes.length;i++){
@@ -32,17 +31,21 @@ try{
  const timing=JSON.parse(fs.readFileSync(timingPath,"utf8"));
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
  const page=await browser.newPage({viewport:{width:432,height:768},deviceScaleFactor:1});
- await page.addInitScript({content:`window.__IVY_STORYBOARD__=${JSON.stringify(storyboard)};`});
  await page.goto(pathToFileURL(path.join(here,"renderer.html")).href);
  await page.waitForFunction(()=>window.__IVY_READY__===true,{timeout:30000});
- const framePaths=[];let globalFrame=0;
+ const framePaths=[],previewPaths=[];let globalFrame=0;
  for(let i=0;i<storyboard.scenes.length;i++){
   const row=timing.scenes[i],scene=storyboard.scenes[i],count=Math.max(1,Math.ceil(row.duration_seconds*fps));
   for(let j=0;j<count;j++){
    const progress=count===1?1:j/(count-1),file=path.join(framesDir,`frame_${String(globalFrame).padStart(6,"0")}.jpg`);
    await page.evaluate(({scene,index,progress,frame})=>window.__IVY_RENDER_FRAME__(scene,index,progress,frame),{scene,index:i,progress,frame:globalFrame});
+   const fade=scene.transition==="cut"?0:.08;
+   const opacity=fade?Math.max(0,Math.min(1,progress/fade,(1-progress)/fade)):1;
+   await page.locator("#frame").evaluate((el,a)=>{el.style.opacity=String(a);},opacity);
    await page.locator("#frame").screenshot({path:file,type:"jpeg",quality:88});
-   framePaths.push(file);globalFrame++;
+   framePaths.push(file);
+   if(j===Math.floor(count/2))previewPaths.push(file);
+   globalFrame++;
   }
  }
  await browser.close();
@@ -52,19 +55,20 @@ try{
   run("ffmpeg",["-y","-loglevel","error","-i",wavs[i],"-af",`apad=pad_dur=${Math.max(0,seconds-voiceDurations[i]).toFixed(3)}`,"-t",seconds.toFixed(3),part]);
   audioParts.push(part);
  }
- const concat=path.join(work,"audio-list.txt");fs.writeFileSync(concat,audioParts.map(p=>`file '${p.replaceAll("'","'\\''")}'`).join("\n")+"\n");
+ const concat=path.join(work,"audio-list.txt");fs.writeFileSync(concat,audioParts.map(p=>`file '${p}'`).join("\n")+"\n");
  const audio=path.join(work,"narration.wav");run("ffmpeg",["-y","-loglevel","error","-f","concat","-safe","0","-i",concat,"-c","copy",audio]);
  fs.mkdirSync(path.dirname(output),{recursive:true});
  const silent=path.join(work,"picture.mp4");
  run("ffmpeg",["-y","-loglevel","error","-framerate",String(fps),"-i",path.join(framesDir,"frame_%06d.jpg"),"-vf",`scale=${width}:${height}:flags=lanczos,format=yuv420p`,"-c:v","libx264","-preset","veryfast","-crf","20",silent]);
  run("ffmpeg",["-y","-loglevel","error","-i",silent,"-i",audio,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",output]);
  const outDir=path.dirname(output),base=path.basename(output,path.extname(output));
- const framesJson=path.join(work,"frames.json");fs.writeFileSync(framesJson,JSON.stringify(framePaths));
+ const framesJson=path.join(work,"frames.json"),previewJson=path.join(work,"previews.json");
+ fs.writeFileSync(framesJson,JSON.stringify(framePaths));fs.writeFileSync(previewJson,JSON.stringify(previewPaths));
  const timingOut=path.join(outDir,base+"-timing.json");fs.copyFileSync(timingPath,timingOut);
  const sheet=path.resolve(args["contact-sheet"]||path.join(outDir,base+"-contact-sheet.jpg"));
- run("python",[path.join(here,"contact_sheet.py"),"--frames-json",framesJson,"--output",sheet]);
+ run("python",[path.join(here,"contact_sheet.py"),"--frames-json",previewJson,"--output",sheet]);
  const storyboardOut=path.join(outDir,base+"-storyboard.json");fs.copyFileSync(storyboardPath,storyboardOut);
  const qaOut=path.join(outDir,base+"-qa.json");
  run("python",[path.join(here,"qa.py"),"--video",output,"--storyboard",storyboardPath,"--timing",timingPath,"--frames-json",framesJson,"--output",qaOut]);
- console.log(JSON.stringify({output,contact_sheet:sheet,timing:timingOut,qa:qaOut,frames:framePaths.length,duration_seconds:timing.total_seconds},null,2));
+ console.log(JSON.stringify({output,contact_sheet:sheet,timing:timingOut,qa:qaOut,frames:framePaths.length,preview_frames:previewPaths.length,duration_seconds:timing.total_seconds},null,2));
 }finally{fs.rmSync(work,{recursive:true,force:true});}
