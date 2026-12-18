@@ -129,7 +129,7 @@ class VideoWorkflow(private val context: Context) {
             .put("topic", topic)
             .put("script", script)
             .put("duration", seconds.toString())
-            .put("use_ai", "false")
+            .put("use_ai", false)
             .put("voice", "en-gb")
             .put("speed", "155")
         request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render.yml/dispatches",
