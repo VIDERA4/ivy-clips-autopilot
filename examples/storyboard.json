@@ -1,0 +1,8 @@
+{
+  "title": "Ivy Clips Rendering Test",
+  "scenes": [
+    {"duration": 4, "heading": "A NEW STORY BEGINS", "caption": "Every great idea starts with one question.", "background": "#101827"},
+    {"duration": 4, "heading": "MAKE IT CLEAR", "caption": "Build the story one scene at a time. Keep every moment focused.", "background": "#18283d"},
+    {"duration": 4, "heading": "IVY CLIPS", "caption": "From storyboard to a vertical video, the production pipeline starts here.", "background": "#202b3c"}
+  ]
+}
