@@ -13,6 +13,30 @@ SCENE_COUNT = {60: 8, 75: 10, 90: 12}
 ENVIRONMENTS = ["city", "office", "studio", "home", "street", "warehouse"]
 ACTIONS = ["talk", "explain", "walk", "think", "point", "celebrate"]
 
+
+def script_story(topic, script, duration):
+    """Split the user's exact narration across scenes without rewriting or adding words."""
+    count = SCENE_COUNT[duration]
+    words = script.strip().split()
+    if not words:
+        raise ValueError("The supplied voice-over script is empty.")
+    chunks = [" ".join(words[round(i*len(words)/count):round((i+1)*len(words)/count)]) for i in range(count)]
+    headings = ["THE HOOK", "THE BACKGROUND", "THE FIRST TURN", "WHAT CHANGED",
+                "THE BIG REVEAL", "THE CONSEQUENCE", "THE LESSON", "THE TAKEAWAY",
+                "A CLOSER LOOK", "WHY IT MATTERS", "WHAT COMES NEXT", "THE FINAL THOUGHT"]
+    scenes = []
+    for i, narration in enumerate(chunks):
+        scenes.append({
+            "duration": duration / count, "heading": headings[i],
+            "caption": " ".join(narration.split()[:14]), "narration": narration,
+            "environment": ENVIRONMENTS[i % len(ENVIRONMENTS)],
+            "action": ACTIONS[i % len(ACTIONS)],
+            "camera": ["push_in", "pan_left", "pan_right", "pull_out"][i % 4],
+            "character": "ivy" if i % 3 else "companion", "transition": "crossfade"
+        })
+    return {"title": topic.strip().rstrip(".!?")[:80], "duration_target": duration,
+            "generation_mode": "user-script", "script_source": "user-provided", "scenes": scenes}
+
 def offline_story(topic, duration):
     count = SCENE_COUNT[duration]
     clean = topic.strip().rstrip(".!?")
@@ -110,7 +134,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--topic", required=True)
     parser.add_argument("--duration", type=int, choices=[60, 75, 90], default=60)
-    parser.add_argument("--output", default="examples/generated-storyboard.json")
+    parser.add_argument("--output", default="examples/generated-storyboard.json")\n    parser.add_argument("--script-file", help="Optional UTF-8 file containing the exact voice-over narration.")
     parser.add_argument("--ai", action="store_true", help="Use Gemini when GEMINI_API_KEY is configured.")
     parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"))
     args = parser.parse_args()

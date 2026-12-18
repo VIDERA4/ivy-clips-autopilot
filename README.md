@@ -62,5 +62,18 @@ Each scene supports:
 ## Cost and limits
 Python, Pillow, FFmpeg and eSpeak NG are open-source. GitHub-hosted Actions usage is subject to the account's included minutes and usage limits. Gemini API use is optional and depends on available free-tier quota; it is not guaranteed to remain free. No paid image generation or paid TTS is required. Rendering 90-second videos takes longer and may use more GitHub Actions minutes.
 
+
+## Android one-tap production (feature branch)
+
+The Android app now has a topic field, a full voice-over script field, duration selection and a **Create Complete Video** action. On first use, connect a GitHub fine-grained personal access token with:
+- **Actions: Read and write**
+- **Contents: Read-only**
+
+The app encrypts the token using Android Keystore on the device. It sends the topic, exact supplied script and duration to the repository's GitHub Actions renderer, waits for the job, downloads the MP4 artifact and saves the video to **Movies/Ivy Clips**. It also saves a storyboard PNG to **Pictures/Ivy Clips**.
+
+The app needs an internet connection while the cloud render runs. The cloud workflow uses Blender-rendered low-poly 3D environment plates, animated 2D stick-character overlays, eSpeak NG synthesized British-English narration, FFmpeg and subtitles. Characters are 2D overlays rather than fully 3D rigged people; the voice is synthetic rather than a recorded human voice. Rendering is not performed offline on the Android device.
+
+This feature must be merged into `main` before the app can dispatch the workflow on `main`. After merging, install the newly built Android APK from the **Build Ivy Clips Android APK** GitHub Actions artifact.
+
 ## YouTube publishing
 Not included by design. Uploading, OAuth permissions and channel integration will be developed separately after the video-generation pipeline is tested.
