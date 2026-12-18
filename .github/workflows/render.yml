@@ -83,7 +83,7 @@ jobs:
             --output dist/ivy-clips.mp4 \
             --target-duration "$DURATION" \
             --voice "$VOICE" \
-            --speed "$SPEED" \\
+            --speed "$SPEED" \
             --background-dir dist/backgrounds
       - name: Upload video and editable storyboard
         uses: actions/upload-artifact@v4
