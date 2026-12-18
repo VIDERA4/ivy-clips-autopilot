@@ -83,15 +83,61 @@ class OfflineSceneRenderer(
         canvas.drawRect(0f, height * 0.72f, width.toFloat(), height.toFloat(), paint)
 
         when (environment.lowercase()) {
-            "city", "street" -> drawCity(canvas, phase)
-            "office" -> drawOffice(canvas)
-            "home" -> drawHome(canvas)
-            "warehouse" -> drawWarehouse(canvas)
-            else -> drawStudio(canvas)
+            "city", "street" -> {
+                drawCity(canvas, phase)
+                drawPerspectiveFloor(canvas, height * 0.70f, Color.rgb(17, 22, 31))
+            }
+            "office" -> {
+                drawOffice(canvas)
+                drawPerspectiveFloor(canvas, height * 0.65f, Color.rgb(24, 34, 49))
+            }
+            "home" -> {
+                drawHome(canvas)
+                drawPerspectiveFloor(canvas, height * 0.65f, Color.rgb(37, 43, 58))
+            }
+            "warehouse" -> {
+                drawWarehouse(canvas)
+                drawPerspectiveFloor(canvas, height * 0.64f, Color.rgb(25, 33, 46))
+            }
+            else -> {
+                drawStudio(canvas)
+                drawPerspectiveFloor(canvas, height * 0.66f, Color.rgb(28, 37, 52))
+            }
         }
 
         paint.color = Color.argb(45, 183, 243, 107)
         canvas.drawCircle(width * 0.78f, height * 0.18f, width * 0.25f, paint)
+    }
+
+    /** Adds a perspective floor grid to give the illustrated rooms and streets depth. */
+    private fun drawPerspectiveFloor(canvas: Canvas, horizonY: Float, floorColor: Int) {
+        val floor = Path().apply {
+            moveTo(0f, horizonY)
+            lineTo(width.toFloat(), horizonY)
+            lineTo(width.toFloat(), height.toFloat())
+            lineTo(0f, height.toFloat())
+            close()
+        }
+        paint.style = Paint.Style.FILL
+        paint.color = floorColor
+        canvas.drawPath(floor, paint)
+
+        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(58, 177, 196, 220)
+            strokeWidth = 2f
+            style = Paint.Style.STROKE
+        }
+        val vanishingX = width * 0.5f
+        for (i in 0..10) {
+            val edgeX = width * i / 10f
+            canvas.drawLine(vanishingX, horizonY, edgeX, height.toFloat(), gridPaint)
+        }
+        for (i in 1..7) {
+            val t = i / 7f
+            val y = horizonY + (height - horizonY) * t * t
+            canvas.drawLine(0f, y, width.toFloat(), y, gridPaint)
+        }
+        paint.style = Paint.Style.FILL
     }
 
     private fun drawCity(canvas: Canvas, phase: Float) {
