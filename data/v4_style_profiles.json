@@ -1,0 +1,36 @@
+{
+  "version": 4,
+  "profiles": {
+    "ivy_reference": {
+      "name":"Ivy Clips reference-inspired hybrid",
+      "reference_image":"assets/reference/ivy_reference_contact_sheet.jpg",
+      "reference_influence":1.0,
+      "character_mode":"flat_2d_bean_cartoon",
+      "environment_mode":"cinematic_illustrated_3d",
+      "outline_color":"#24172D",
+      "outline_width":7,
+      "palette":["#72B6E8","#D86D32","#E7A84B","#C82F79","#263D64","#F7E6CE"],
+      "sky_top":"#79B9E9",
+      "sky_bottom":"#E7A36E",
+      "ground":"#503B42",
+      "light":"warm_directional",
+      "camera_default":"slow_dolly",
+      "caption_default":false,
+      "description":"Simple expressive bean-head 2D characters in richly coloured cinematic 3D-inspired worlds; bright sky, warm architecture, saturated accent colours, readable silhouettes and dramatic wide-to-close camera language."
+    },
+    "classic_ivy": {
+      "name":"Classic Ivy Clips",
+      "character_mode":"stickman",
+      "environment_mode":"procedural",
+      "outline_color":"#101923",
+      "outline_width":5,
+      "palette":["#344E70","#46617A","#D8BD85","#55775B"],
+      "sky_top":"#111C34",
+      "sky_bottom":"#344E70",
+      "ground":"#202C39",
+      "light":"neutral",
+      "camera_default":"static",
+      "caption_default":true
+    }
+  }
+}
