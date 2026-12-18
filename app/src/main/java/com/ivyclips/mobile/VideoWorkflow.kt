@@ -129,7 +129,6 @@ class VideoWorkflow(private val context: Context) {
             .put("topic", topic)
             .put("script", script)
             .put("duration", seconds.toString())
-            .put("use_ai", false)
             .put("style_profile", styleProfile)
             .put("voice", "en-gb")
             .put("speed", "155")
@@ -196,12 +195,12 @@ class VideoWorkflow(private val context: Context) {
             var entry = input.nextEntry
             while (entry != null) {
                 when (entry.name.substringAfterLast('/')) {
-                    "ivy-clips.mp4" -> {
+                    "ivy-clips-v4.mp4" -> {
                         val out = File(context.cacheDir, "ivy-clips-finished.mp4")
                         out.outputStream().use { input.copyTo(it) }
                         mp4 = out
                     }
-                    "storyboard.json" -> {
+                    "storyboard-v4.json" -> {
                         val out = File(context.cacheDir, "ivy-clips-finished-storyboard.json")
                         out.outputStream().use { input.copyTo(it) }
                         storyboard = out
