@@ -1,48 +1,66 @@
-# Ivy Clips Autopilot 2.0
+# Ivy Clips Autopilot 3.0
 
-A zero-cost-to-start video pipeline for narrated vertical Shorts. It uses Python/Pillow for frame generation, FFmpeg for MP4 encoding, and eSpeak NG for offline text-to-speech. No paid API or API key is required.
+A zero-cost-to-start production pipeline for 60, 75 or 90-second vertical YouTube Shorts. It combines a topic-to-storyboard planner, optional Gemini-generated storyboards, offline text-to-speech, animated 2D stick characters, procedural cinematic pseudo-3D environments, camera motion, transitions and timed phrase captions.
 
-## Ivy Clips 2.0 features
-- 1080x1920 vertical video at 15 FPS.
-- Animated 2D stickman with simple walking and gesturing cycles.
-- Procedurally drawn cinematic environments (office, city, studio and home) with perspective and depth effects.
-- British English or US English offline synthetic narration.
-- Captions, scene headings, progress indicator and automatic scene timing.
-- Manual GitHub Actions workflow and downloadable MP4 artifact.
+**YouTube publishing is intentionally not included.** The workflow only creates downloadable video and storyboard files.
 
-**Visual note:** The environments are stylized, procedurally drawn pseudo-3D scenes, not photorealistic 3D renders. The character animation is a lightweight 2D stickman rig, not a full character animation suite.
+## Version 3.0 features
+- Topic input generates an 8, 10 or 12-scene storyboard for 60, 75 or 90 seconds.
+- Optional Gemini API storyboard generation when a `GEMINI_API_KEY` repository secret is configured and free-tier access is available.
+- Offline template storyboard generation when no Gemini key is configured.
+- 2D stick-character animation with multiple gestures, walking, expressions and narration-driven mouth movement.
+- Procedurally drawn cinematic environments: city, office, studio, home, street and warehouse.
+- Camera movement options: push-in, pull-out, pan left and pan right.
+- Crossfade-style scene transitions.
+- Phrase-timed subtitles, scene headings and progress indicator.
+- Offline British English or US English TTS using eSpeak NG.
+- 1080x1920 MP4 output, plus editable storyboard JSON.
 
-## Cloud render (recommended)
+**Visual accuracy note:** Backgrounds are procedural pseudo-3D illustrations, not photorealistic AI-generated 3D scenes. Mouth movement is approximate narration-driven animation, not phoneme-accurate lip-sync. Captions are phrase-timed estimates, not word-level forced alignment.
+
+## Run from GitHub Actions
 1. Open the repository **Actions** tab.
-2. Select **Render Ivy Clips Short** and tap **Run workflow**.
-3. Keep `examples/storyboard.json`.
-4. Choose `en-gb` or `en-us` and leave speed at `155` for the first test.
-5. Start the workflow.
-6. Download `ivy-clips-video` from the completed run's Artifacts section.
+2. Select **Ivy Clips 3.0 - Generate and Render**.
+3. Tap **Run workflow**.
+4. Enter a topic.
+5. Choose 60, 75 or 90 seconds.
+6. Choose whether to use Gemini AI. Leave it off for the completely offline storyboard planner.
+7. Choose `en-gb` or `en-us` narration and a speech speed.
+8. Start the workflow.
+9. Download the `ivy-clips-3-video-and-storyboard` artifact.
 
-The workflow is manual. It does not publish to YouTube.
+The ZIP includes `ivy-clips.mp4` and `storyboard.json`.
+
+## Optional Gemini setup
+For AI-generated scripts and scene planning, add a Gemini API key as a repository Actions secret named `GEMINI_API_KEY`. The workflow never prints the key. Select **Use Gemini AI** when running the workflow.
+
+Gemini free-tier availability, quotas, model access and terms can change. If no key is set, the generator automatically uses its offline template planner. No paid API is required for offline mode.
 
 ## Local setup
 Requires Python 3.11+, FFmpeg and eSpeak NG.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m engine.render --storyboard examples/storyboard.json --output dist/ivy-clips.mp4 --voice en-gb --speed 155
+python -m engine.storyboard --topic "The rise of artificial intelligence" --duration 60 --output dist/storyboard.json
+python -m engine.render --storyboard dist/storyboard.json --output dist/ivy-clips.mp4 --target-duration 60 --voice en-gb --speed 155
 ```
 
-## Storyboard format
+To request Gemini generation locally, set `GEMINI_API_KEY` in your environment and add `--ai` to the storyboard command.
+
+## Storyboard scene fields
 Each scene supports:
 - `duration`: minimum scene duration in seconds.
-- `heading`: on-screen scene title.
-- `caption`: on-screen caption.
-- `narration`: text spoken by the offline TTS voice (falls back to caption).
-- `environment`: `office`, `city`, `studio` or `home`.
-- `action`: `talk` or `explain`.
+- `heading`: short on-screen title.
+- `caption`: subtitle text.
+- `narration`: spoken narration.
+- `environment`: city, office, studio, home, street or warehouse.
+- `action`: talk, explain, walk, think, point or celebrate.
+- `camera`: static, push_in, pull_out, pan_left or pan_right.
+- `character`: ivy or companion.
+- `transition`: crossfade or cut.
 
-See `examples/storyboard.json` for a working example.
+## Cost and limits
+Python, Pillow, FFmpeg and eSpeak NG are open-source. GitHub-hosted Actions usage is subject to the account's included minutes and usage limits. Gemini API use is optional and depends on available free-tier quota; it is not guaranteed to remain free. No paid image generation or paid TTS is required. Rendering 90-second videos takes longer and may use more GitHub Actions minutes.
 
-## Cost and limitations
-The renderer and voice generation run with free open-source tools on the GitHub-hosted runner. GitHub Actions usage is subject to the repository/account's included minutes and usage limits. eSpeak NG is intentionally synthetic and less natural than premium cloud voices. No paid image generation is included. The current backgrounds are procedural pseudo-3D artwork; photorealistic AI backgrounds would require separately supplied assets or a suitable free service.
-
-## YouTube
-YouTube upload is not enabled yet. Rendering remains separate from publishing; a later integration should use YouTube's official OAuth flow and require explicit approval before uploading.
+## YouTube publishing
+Not included by design. Uploading, OAuth permissions and channel integration will be developed separately after the video-generation pipeline is tested.
