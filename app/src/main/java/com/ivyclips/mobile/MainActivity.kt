@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
         setContent { IvyClipsApp() }
     }
 
-    private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int, styleProfile: String = "ivy_reference"): File {
+    private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int, styleProfile: String = "ivy_reference", leadCharacter: String = "ivy", cameraPreset: String = "cinematic"): File {
         // Split by words, not sentences: short scripts must never be duplicated just
         // to fill the scene count, and long sentences must not disappear.
         val words = script.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
@@ -79,6 +79,12 @@ class MainActivity : ComponentActivity() {
             else -> 12
         }
         val scenes = JSONArray()
+        val cameraMoves = when (cameraPreset) {
+            "action" -> listOf("tracking_right", "tracking_left", "push_in", "orbit_right", "pan_left", "pull_out")
+            "dramatic" -> listOf("push_in", "orbit_left", "tilt_up", "slow_dolly", "push_in", "pull_out")
+            "steady" -> listOf("static", "pan_left", "static", "pan_right", "static", "slow_dolly")
+            else -> listOf("push_in", "slow_dolly", "tracking_right", "orbit_left", "push_in", "pan_right")
+        }
         for (i in 0 until sceneCount) {
             val from = (i * words.size) / sceneCount
             val until = ((i + 1) * words.size) / sceneCount
@@ -92,8 +98,8 @@ class MainActivity : ComponentActivity() {
                 .put("action", listOf("talk", "walk", "think", "point", "explain", "react")[i % 6])
                 .put("camera", listOf("push_in", "slow_dolly", "tracking_right", "orbit_left", "pan_right")[i % 5])
                 .put("camera_easing", if (i % 2 == 0) "smoother" else "ease_in_out")
-                .put("character", if (i % 3 == 0) "ivy" else "aloysius")
-                .put("character_ids", JSONArray().put(if (i % 3 == 0) "ivy" else "aloysius"))
+                .put("character", leadCharacter)
+                .put("character_ids", JSONArray().put(leadCharacter))
                 .put("template_id", listOf("cinematic_establishing", "character_dialogue", "action_walk", "discovery_reveal", "reaction_closeup", "object_insert")[i % 6])
                 .put("expression", listOf("curious", "neutral", "determined", "surprised", "worried", "happy")[i % 6])
                 .put("lighting", listOf("golden_hour", "soft_key", "daylight", "dramatic_rim")[i % 4])
@@ -105,6 +111,8 @@ class MainActivity : ComponentActivity() {
             .put("generation_mode", "offline-v4-script-based-storyboard")
             .put("version", 4)
             .put("style_profile", styleProfile)
+            .put("lead_character", leadCharacter)
+            .put("camera_preset", cameraPreset)
             .put("source_script", script)
             .put("scenes", scenes)
         val out = File(cacheDir, "ivy-storyboard.json")
@@ -339,6 +347,32 @@ class MainActivity : ComponentActivity() {
                                 },
                                 modifier = Modifier.fillMaxWidth().height(46.dp)
                             ) { Text("PICK & UPLOAD VISUAL REFERENCE") }
+                            Spacer(Modifier.height(12.dp))
+                            Text("LEAD CHARACTER", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("ivy" to "Ivy", "aloysius" to "Aloysius").forEach { item ->
+                                    FilterChip(selected = leadCharacter == item.first, onClick = { leadCharacter = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("companion" to "Companion", "historian" to "Historian").forEach { item ->
+                                    FilterChip(selected = leadCharacter == item.first, onClick = { leadCharacter = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text("CAMERA MOVEMENT", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("cinematic" to "Cinematic", "action" to "Action").forEach { item ->
+                                    FilterChip(selected = cameraPreset == item.first, onClick = { cameraPreset = item.first }, label = { Text(item.second) })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("dramatic" to "Dramatic", "steady" to "Steady").forEach { item ->
+                                    FilterChip(selected = cameraPreset == item.first, onClick = { cameraPreset = item.first }, label = { Text(item.second) })
+                                }
+                            }
                             Text(
                                 if (referenceImagePath.isBlank()) "Using the built-in Ivy Clips V4 reference profile."
                                 else if (referenceImagePath.startsWith("ERROR:")) referenceImagePath else "Active reference: $referenceImagePath",
@@ -349,7 +383,7 @@ class MainActivity : ComponentActivity() {
                                 enabled = !isProducing && topic.isNotBlank() && script.isNotBlank(),
                                 onClick = {
                                     try {
-                                        val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration, styleProfile)
+                                        val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration, styleProfile, leadCharacter, cameraPreset)
                                         savedPath = saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
                                         status = "Offline storyboard created from your actual script and saved to Pictures → Ivy Clips."
                                     } catch (e: Exception) {
@@ -407,7 +441,7 @@ class MainActivity : ComponentActivity() {
                                     status = "Starting complete video production…"
                                     Thread {
                                         try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken, styleProfile, referenceImagePath) { message ->
+                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken, styleProfile, referenceImagePath, leadCharacter, cameraPreset) { message ->
                                                 runOnUiThread { status = message }
                                             }
                                             output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
