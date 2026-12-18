@@ -63,7 +63,7 @@ class VideoWorkflow(private val context: Context) {
     fun requestDeviceAuthorization(clientId: String): DeviceAuthorization {
         val response = postOAuthForm(
             "https://github.com/login/device/code",
-            mapOf("client_id" to clientId, "scope" to "public_repo")
+            mapOf("client_id" to clientId, "scope" to "repo")
         )
         val deviceCode = response.optString("device_code")
         val userCode = response.optString("user_code")
