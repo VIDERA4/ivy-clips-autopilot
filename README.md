@@ -79,7 +79,7 @@ The active implementation branch is `feature/offline-scene-renderer`; its draft 
 - The Android manifest does not request the INTERNET permission, and the obsolete cloud VideoWorkflow class has been removed.
 
 ### Build status
-GitHub Actions Build #27 completed successfully for commit `ffb2598` and produced a debug APK. The latest branch head also includes cleanup commits that remove the internet permission and obsolete cloud workflow, plus a bounded encoder drain loop; a fresh CI result for that exact latest head has not yet been confirmed.
+GitHub Actions Build #36 completed successfully for commit `40f24d0` and produced a debug APK. It compiled the offline-only manifest, removal of the obsolete cloud workflow, H.264/AAC pipeline, live frame-progress callback and corrected Android activity declaration. Physical-device rendering and airplane-mode validation are still outstanding.
 
 ### Known limitations and required device tests
 - The current Android renderer creates procedural illustrated 2D backgrounds; it does not yet render Blender-quality 3D environments.
