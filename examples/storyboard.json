@@ -1,8 +1,37 @@
 {
-  "title": "Ivy Clips Rendering Test",
+  "title": "The Idea That Became Ivy Clips",
   "scenes": [
-    {"duration": 4, "heading": "A NEW STORY BEGINS", "caption": "Every great idea starts with one question.", "background": "#101827"},
-    {"duration": 4, "heading": "MAKE IT CLEAR", "caption": "Build the story one scene at a time. Keep every moment focused.", "background": "#18283d"},
-    {"duration": 4, "heading": "IVY CLIPS", "caption": "From storyboard to a vertical video, the production pipeline starts here.", "background": "#202b3c"}
+    {
+      "duration": 4,
+      "heading": "EVERY BIG IDEA STARTS SMALL",
+      "caption": "One idea can become a whole new world.",
+      "narration": "Every big idea starts small. The secret is turning that idea into a story people want to watch.",
+      "environment": "studio",
+      "action": "talk"
+    },
+    {
+      "duration": 5,
+      "heading": "BUILD THE WORLD",
+      "caption": "Give every story a place, a mood and a character.",
+      "narration": "First, build the world. A cinematic setting gives the audience a place to imagine, while one simple character brings the story to life.",
+      "environment": "city",
+      "action": "explain"
+    },
+    {
+      "duration": 5,
+      "heading": "MAKE THE CHARACTER MOVE",
+      "caption": "Small movements make scenes feel alive.",
+      "narration": "Then add movement. A walking cycle, a gesture and a little expression make even a simple stick figure feel alive.",
+      "environment": "office",
+      "action": "talk"
+    },
+    {
+      "duration": 5,
+      "heading": "THIS IS IVY CLIPS",
+      "caption": "Ideas become stories. Stories become videos.",
+      "narration": "This is Ivy Clips Autopilot. A free starting point for turning storyboards into narrated vertical videos. The next step is making every scene even more cinematic.",
+      "environment": "studio",
+      "action": "explain"
+    }
   ]
 }
