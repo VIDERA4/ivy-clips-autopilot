@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -222,8 +221,6 @@ class MainActivity : ComponentActivity() {
     private fun IvyClipsApp() {
         var topic by remember { mutableStateOf("") }
         var script by remember { mutableStateOf("") }
-        val workflow = remember { VideoWorkflow(this@MainActivity) }
-        var githubToken by remember { mutableStateOf(workflow.loadToken()) }
         var isProducing by remember { mutableStateOf(false) }
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
@@ -265,20 +262,6 @@ class MainActivity : ComponentActivity() {
                                 placeholder = { Text("Paste your complete narration here…") }, minLines = 7,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Spacer(Modifier.height(18.dp))
-                            Text("ONE-TIME GITHUB CONNECTION", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(value = githubToken, onValueChange = { githubToken = it }, modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read. The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
-                            OutlinedButton(onClick = {
-                                if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
-                                    try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
-                                    catch (e: Exception) { status = "Could not save token: " + e.message }
-                                } else status = "Paste a valid GitHub token first."
-                            }, modifier = Modifier.fillMaxWidth()) { Text("SAVE GITHUB CONNECTION") }
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Spacer(Modifier.height(10.dp))
