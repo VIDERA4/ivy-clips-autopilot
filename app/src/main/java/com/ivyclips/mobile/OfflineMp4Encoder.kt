@@ -106,6 +106,7 @@ class OfflineMp4Encoder {
                 codec.queueInputBuffer(inputIndex, 0, width * height * 3 / 2, ptsUs, 0)
                 frameNumber++
                 drain(false)
+                bitmap.recycle()
             }
 
             check(frameNumber > 0L) { "The scene renderer produced no frames." }
