@@ -1,37 +1,15 @@
 {
-  "title": "The Idea That Became Ivy Clips",
+  "title": "Ivy Clips 3.0 - Demo Story",
+  "duration_target": 60,
+  "generation_mode": "sample",
   "scenes": [
-    {
-      "duration": 4,
-      "heading": "EVERY BIG IDEA STARTS SMALL",
-      "caption": "One idea can become a whole new world.",
-      "narration": "Every big idea starts small. The secret is turning that idea into a story people want to watch.",
-      "environment": "studio",
-      "action": "talk"
-    },
-    {
-      "duration": 5,
-      "heading": "BUILD THE WORLD",
-      "caption": "Give every story a place, a mood and a character.",
-      "narration": "First, build the world. A cinematic setting gives the audience a place to imagine, while one simple character brings the story to life.",
-      "environment": "city",
-      "action": "explain"
-    },
-    {
-      "duration": 5,
-      "heading": "MAKE THE CHARACTER MOVE",
-      "caption": "Small movements make scenes feel alive.",
-      "narration": "Then add movement. A walking cycle, a gesture and a little expression make even a simple stick figure feel alive.",
-      "environment": "office",
-      "action": "talk"
-    },
-    {
-      "duration": 5,
-      "heading": "THIS IS IVY CLIPS",
-      "caption": "Ideas become stories. Stories become videos.",
-      "narration": "This is Ivy Clips Autopilot. A free starting point for turning storyboards into narrated vertical videos. The next step is making every scene even more cinematic.",
-      "environment": "studio",
-      "action": "explain"
-    }
+    {"duration": 7.5, "heading": "START WITH A QUESTION", "caption": "Every great story begins with a question.", "narration": "Every great story begins with a question. What if one idea could change the way we see the world?", "environment": "studio", "action": "talk", "camera": "push_in", "character": "ivy", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "SET THE SCENE", "caption": "Give the audience a world to explore.", "narration": "First, set the scene. Show the audience where the story begins, and introduce the details that matter.", "environment": "city", "action": "walk", "camera": "pan_left", "character": "ivy", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "MEET THE CHARACTER", "caption": "A simple character can carry a big idea.", "narration": "Next, meet the character. A clear gesture, a thoughtful pause, and a little movement help bring the moment to life.", "environment": "office", "action": "think", "camera": "push_in", "character": "ivy", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "FOLLOW THE CLUES", "caption": "Build the story one discovery at a time.", "narration": "Follow the clues. Each new detail should move the story forward and give viewers a reason to keep watching.", "environment": "warehouse", "action": "point", "camera": "pan_right", "character": "companion", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "SHOW THE TURNING POINT", "caption": "Every strong story has a moment of change.", "narration": "Then comes the turning point. The pieces connect, the stakes become clearer, and the story takes a new direction.", "environment": "street", "action": "explain", "camera": "push_in", "character": "ivy", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "REVEAL THE RESULT", "caption": "Make the important outcome easy to understand.", "narration": "Now reveal the result. Keep the explanation clear, make the visuals support the message, and let the audience see why it matters.", "environment": "home", "action": "celebrate", "camera": "pull_out", "character": "companion", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "TAKE A LESSON", "caption": "Connect the details to one memorable idea.", "narration": "Bring the details together into one memorable lesson. A good ending gives viewers something useful to think about.", "environment": "studio", "action": "explain", "camera": "pan_left", "character": "ivy", "transition": "crossfade"},
+    {"duration": 7.5, "heading": "THIS IS IVY CLIPS", "caption": "Stories made to move, explain and inspire.", "narration": "This is Ivy Clips. Stories made with animated characters, cinematic worlds, and clear narration. Follow for the next story.", "environment": "city", "action": "celebrate", "camera": "push_in", "character": "ivy", "transition": "crossfade"}
   ]
 }
