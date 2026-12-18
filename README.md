@@ -63,6 +63,33 @@ Each scene supports:
 Python, Pillow, FFmpeg and eSpeak NG are open-source. GitHub-hosted Actions usage is subject to the account's included minutes and usage limits. Gemini API use is optional and depends on available free-tier quota; it is not guaranteed to remain free. No paid image generation or paid TTS is required. Rendering 90-second videos takes longer and may use more GitHub Actions minutes.
 
 
+
+## Offline-first Android production roadmap
+
+**Product requirement:** the Android app must be able to create and save a complete MP4 without GitHub Actions, a cloud renderer, or an internet connection. GitHub is only for downloading app updates and optional model/assets packs.
+
+### Local Android pipeline (required implementation)
+1. Accept the topic, exact user narration script, and 60/75/90-second target.
+2. Generate a deterministic storyboard locally from the supplied script. Do not call Gemini or any network API in offline mode.
+3. Use Android's on-device TextToSpeech engine with an installed offline English voice. Check voice availability before rendering; never silently fall back to a network voice.
+4. Render animated stick-character scenes and procedural 3D-looking environments locally using Android graphics APIs. Reuse the scene data and timing model in `engine/storyboard.py` and `engine/render.py`; do not require Blender on the phone.
+5. Encode H.264 video and mux narration audio locally using Android MediaCodec and MediaMuxer.
+6. Save the MP4 under Movies/Ivy Clips and storyboard PNG under Pictures/Ivy Clips using MediaStore.
+7. Keep rendering in a foreground service with progress, cancellation, and recovery from app backgrounding or interruption.
+8. Verify the finished MP4 can be opened and played before reporting success.
+
+### Offline acceptance tests
+- Enable airplane mode before opening the production screen.
+- Enter a topic and a complete narration script.
+- Produce 60, 75, and 90-second outputs without any network request.
+- Confirm the narration is derived from the supplied script, with no invented lines.
+- Confirm video duration, audio track, portrait dimensions, and successful playback.
+- Confirm both MP4 and storyboard appear in the public Gallery folders.
+- Confirm missing offline TTS voice data produces a clear setup message instead of a network request.
+
+### Current implementation status
+The local storyboard JSON/PNG export exists. The current full MP4 path still dispatches GitHub Actions and is therefore online-only. The native Android video encoder, local TTS-to-audio pipeline, and offline scene renderer are not yet implemented. Do not label full video production as offline until the acceptance tests above pass.
+
 ## Android one-tap production (feature branch)
 
 The Android app now has a topic field, a full voice-over script field, duration selection and a **Create Complete Video** action. On first use, connect a GitHub fine-grained personal access token with:
