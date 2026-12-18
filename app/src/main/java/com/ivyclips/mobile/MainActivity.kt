@@ -255,18 +255,33 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             Spacer(Modifier.height(20.dp))
-                            Button(onClick = {
-                                if (topic.isBlank()) status = "Enter a topic first."
-                                else try {
-                                    val file = buildOfflineStoryboard(topic.trim(), duration)
-                                    savedPath = saveStoryboardImageToGallery(topic.trim(), duration, file)
-                                    status = "Storyboard created and automatically saved to your Gallery."
-                                } catch (e: Exception) {
-                                    status = "Could not create or save storyboard: ${e.message}"
+                            Button(enabled = !isProducing, onClick = {
+                                val savedToken = workflow.loadToken()
+                                if (topic.isBlank()) status = "Enter a video topic first."
+                                else if (script.isBlank()) status = "Paste your complete voice-over script first."
+                                else if (savedToken.isBlank()) status = "Save your one-time GitHub connection first."
+                                else {
+                                    isProducing = true
+                                    status = "Starting complete video production…"
+                                    Thread {
+                                        try {
+                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken) { message ->
+                                                runOnUiThread { status = message }
+                                            }
+                                            output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
+                                            runOnUiThread {
+                                                savedPath = output.galleryVideoPath
+                                                status = "Finished MP4 saved to Gallery → Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips."
+                                                isProducing = false
+                                            }
+                                        } catch (e: Exception) {
+                                            runOnUiThread { status = "Production stopped: " + e.message; isProducing = false }
+                                        }
+                                    }.start()
                                 }
                             }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(15.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)) {
-                                Text("CREATE OFFLINE STORYBOARD", fontWeight = FontWeight.ExtraBold)
+                                Text(if (isProducing) "CREATING YOUR VIDEO…" else "CREATE COMPLETE VIDEO", fontWeight = FontWeight.ExtraBold)
                             }
                         }
                     }
