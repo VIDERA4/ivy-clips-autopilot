@@ -58,8 +58,18 @@ def resolve_scene(scene, templates):
 
 def draw_bg(im, scene, frame, style, palette):
  d=ImageDraw.Draw(im)
- env=scene.get("environment","city")
- top,bottom,ground=ENV.get(env,ENV["city"])
+ env=str(scene.get("environment",scene.get("environment_id","city"))).lower()
+ env_name=str(scene.get("environment_name",env)).lower()
+ if any(k in env_name for k in ("office","bank","boardroom","business","trading","financial")): env_key="office"
+ elif any(k in env_name for k in ("home","living","apartment","bedroom","kitchen","family")): env_key="home"
+ elif any(k in env_name for k in ("station","railway","platform","train")): env_key="railway"
+ elif any(k in env_name for k in ("lab","server","data","robot","technology","computer")): env_key="laboratory"
+ elif any(k in env_name for k in ("castle","medieval","historic","ancient","forum","village")): env_key="castle"
+ elif any(k in env_name for k in ("mountain","forest","beach","river","farm","desert","garden","park","coast")): env_key="mountains"
+ elif any(k in env_name for k in ("warehouse","factory","industrial","workshop","loading","construction")): env_key="warehouse"
+ elif any(k in env_name for k in ("street","avenue","city","downtown","intersection","alley","market","plaza","road")): env_key="street"
+ else: env_key="city"
+ top,bottom,ground=ENV.get(env_key,ENV["city"])
  if style.get("sky_top"): top=style["sky_top"]
  if style.get("sky_bottom"): bottom=style["sky_bottom"]
  if style.get("ground"): ground=style["ground"]
