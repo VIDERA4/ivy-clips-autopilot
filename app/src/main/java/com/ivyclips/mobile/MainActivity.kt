@@ -215,7 +215,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(30.dp))
                     Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
-                    Text("Create a storyboard without GitHub, cloud rendering or an internet connection.", color = Muted, fontSize = 14.sp)
+                    Text("Paste your topic and narration. Ivy Clips creates the finished video and saves it to your Gallery.", color = Muted, fontSize = 14.sp)
                     Spacer(Modifier.height(25.dp))
                     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
                         Column(Modifier.padding(18.dp)) {
@@ -291,7 +291,7 @@ class MainActivity : ComponentActivity() {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(8.dp).background(Lime, RoundedCornerShape(50)))
                                 Spacer(Modifier.width(8.dp))
-                                Text("LOCAL MODE", color = Lime, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("PRODUCTION STATUS", color = Lime, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                             Spacer(Modifier.height(8.dp))
                             Text(status, fontWeight = FontWeight.SemiBold)
