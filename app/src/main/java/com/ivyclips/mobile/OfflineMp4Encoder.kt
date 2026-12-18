@@ -45,6 +45,7 @@ class OfflineMp4Encoder {
         var muxerStarted = false
         var trackIndex = -1
         val info = MediaCodec.BufferInfo()
+        val pixelScratch = IntArray(width * height)
         var frameNumber = 0L
         var inputEnded = false
 
@@ -106,7 +107,7 @@ class OfflineMp4Encoder {
                 val image = codec.getInputImage(inputIndex)
                     ?: throw IllegalStateException("This Android encoder did not expose a YUV input image.")
                 try {
-                    writeBitmapAsYuv420(bitmap, image.planes)
+                    writeBitmapAsYuv420(bitmap, image.planes, pixelScratch)
                 } finally {
                     image.close()
                 }
@@ -143,12 +144,13 @@ class OfflineMp4Encoder {
 
     private fun writeBitmapAsYuv420(
         bitmap: Bitmap,
-        planes: Array<android.media.Image.Plane>
+        planes: Array<android.media.Image.Plane>,
+        pixels: IntArray
     ) {
         require(planes.size == 3) { "Expected three YUV420 image planes." }
         val width = bitmap.width
         val height = bitmap.height
-        val pixels = IntArray(width * height)
+        require(pixels.size >= width * height) { "Reusable pixel buffer is too small." }
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
 
         val yPlane = planes[0]
