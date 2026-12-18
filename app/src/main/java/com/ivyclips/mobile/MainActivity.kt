@@ -209,7 +209,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("MOBILE STUDIO  •  OFFLINE FIRST", color = Muted, fontSize = 10.sp)
+                            Text("MOBILE STUDIO  •  CLOUD RENDER", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
@@ -305,11 +305,11 @@ class MainActivity : ComponentActivity() {
                     Text("PRODUCTION MODULES", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(10.dp))
                     listOf(
-                        "Offline storyboard planner" to "Available in this first mobile build",
-                        "Storyboard saved to Gallery" to "Automatic PNG export after storyboard creation",
-                        "2D character animation" to "Next workflow stage",
-                        "3D scene backgrounds" to "Follows character setup",
-                        "Offline voice and MP4 export" to "Next rendering milestone",
+                        "Script-based storyboard" to "Your supplied narration is split into timed scenes",
+                        "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
+                        "2D animated characters" to "Included in the video renderer",
+                        "Blender 3D environments" to "Included in the video renderer",
+                        "Synthetic voice-over and MP4" to "Generated and saved automatically",
                         "YouTube upload" to "Not included; requires internet"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
