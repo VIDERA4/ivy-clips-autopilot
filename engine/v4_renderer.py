@@ -240,7 +240,7 @@ def main():
  p=argparse.ArgumentParser(description="Ivy Clips V4 reference-driven renderer")
  p.add_argument("--storyboard",required=True); p.add_argument("--output",default="dist/ivy-clips-v4.mp4")
  p.add_argument("--target-duration",type=int,choices=[60,75,90],default=60); p.add_argument("--voice",default="en-gb")
- p.add_argument("--speed",type=int,default=155); p.add_argument("--characters",default="data/v4_characters.json")
+ p.add_argument("--speed",type=int,default=155); p.add_argument("--characters",default="data/v4_character_library.json")
  p.add_argument("--templates",default="data/v4_scene_templates.json"); p.add_argument("--styles",default="data/v4_style_profiles.json")
  args=p.parse_args()
  for exe in ("ffmpeg","ffprobe"):
