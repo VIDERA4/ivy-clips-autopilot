@@ -27,6 +27,18 @@ on:
         default: ivy_reference
         type: choice
         options: [ivy_reference,classic_ivy]
+      lead_character:
+        description: Main reusable character
+        required: true
+        default: ivy
+        type: choice
+        options: [ivy,aloysius,companion,historian]
+      camera_preset:
+        description: Camera movement language
+        required: true
+        default: cinematic
+        type: choice
+        options: [cinematic,action,dramatic,steady]
       voice:
         description: Offline narration voice
         required: true
@@ -69,10 +81,12 @@ jobs:
           DURATION: ${{ inputs.duration }}
           STYLE_PROFILE: ${{ inputs.style_profile }}
           REFERENCE_IMAGE: ${{ inputs.reference_image }}
+          LEAD_CHARACTER: ${{ inputs.lead_character }}
+          CAMERA_PRESET: ${{ inputs.camera_preset }}
         run: |
           mkdir -p dist
           printf "%s" "$SCRIPT" > dist/voiceover-script.txt
-          python -m engine.v4_storyboard --topic "$TOPIC" --script-file dist/voiceover-script.txt --duration "$DURATION" --style-profile "$STYLE_PROFILE" --output dist/storyboard-v4.json
+          python -m engine.v4_storyboard --topic "$TOPIC" --script-file dist/voiceover-script.txt --duration "$DURATION" --style-profile "$STYLE_PROFILE" --lead-character "$LEAD_CHARACTER" --camera-preset "$CAMERA_PRESET" --output dist/storyboard-v4.json
           if [[ -n "$REFERENCE_IMAGE" ]]; then
             python -c 'import json,os; p="dist/storyboard-v4.json"; d=json.load(open(p)); d["reference_image"]=os.environ["REFERENCE_IMAGE"]; json.dump(d,open(p,"w"),indent=2)'
           fi
