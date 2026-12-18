@@ -47,7 +47,7 @@ Requires Python 3.11+, FFmpeg, Piper TTS (installed from requirements), eSpeak N
 ```bash
 python -m pip install -r requirements.txt
 python -m engine.storyboard --topic "The rise of artificial intelligence" --duration 60 --output dist/storyboard.json
-python -m engine.render --storyboard dist/storyboard.json --output dist/ivy-clips.mp4 --target-duration 60 --voice en-gb --speed 155
+python -m engine.render --storyboard dist/storyboard.json --output dist/ivy-clips.mp4 --target-duration 60 --tts-provider piper --piper-voice en_GB-alan-medium
 ```
 
 To use your own script locally, save it as UTF-8 text and add `--script-file path/to/script.txt` to the storyboard command. To request Gemini generation locally, set `GEMINI_API_KEY` in your environment and add `--ai` to the storyboard command.
