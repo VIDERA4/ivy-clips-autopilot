@@ -28,11 +28,10 @@ on:
         type: choice
         options: [ivy_reference,classic_ivy]
       lead_character:
-        description: Main reusable character
+        description: Main character name or library ID (for example CHAR_001 to CHAR_100)
         required: true
         default: ivy
-        type: choice
-        options: [ivy,aloysius,companion,historian]
+        type: string
       camera_preset:
         description: Camera movement language
         required: true
