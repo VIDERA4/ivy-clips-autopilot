@@ -18,6 +18,7 @@ ENVIRONMENTS = {
     "warehouse": ("#202b34", "#58636a"),
 }
 ACTIONS = {"talk", "explain", "walk", "think", "point", "celebrate"}
+BACKGROUND_CACHE = {}
 
 def font(size, bold=False):
     names = [
@@ -109,7 +110,9 @@ def draw_procedural_environment(draw, kind, frame, camera):
 def draw_environment(image, kind, frame, camera, background_dir):
     background = Path(background_dir) / f"{kind}.png"
     if background.is_file():
-        scene = Image.open(background).convert("RGB").resize((W+24, H+24), Image.Resampling.LANCZOS)
+        if str(background) not in BACKGROUND_CACHE:
+            BACKGROUND_CACHE[str(background)] = Image.open(background).convert("RGB").resize((W+24, H+24), Image.Resampling.LANCZOS)
+        scene = BACKGROUND_CACHE[str(background)]
         drift = int(8 * math.sin(frame / 65))
         left = 12 + (drift if camera == "pan_right" else -drift if camera == "pan_left" else 0)
         image.paste(scene.crop((left, 12, left+W, 12+H)), (0, 0))
