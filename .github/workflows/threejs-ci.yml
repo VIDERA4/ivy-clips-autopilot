@@ -1,13 +1,18 @@
-name: Ivy Clips V4 - Three.js CI and Render QA
+name: Ivy Clips Three.js CI and Render QA
+
 on:
   push:
-    branches: [ivy-clips-v4/production-kit-integration]
+    branches:
+      - ivy-clips-v4/production-kit-integration
+      - ivy-clips-v5/development
   pull_request:
     branches: [main]
     paths:
       - "engine/threejs/**"
       - "tests/**"
       - ".github/workflows/threejs-ci.yml"
+  workflow_dispatch:
+
 jobs:
   threejs-engine:
     runs-on: ubuntu-latest
@@ -28,7 +33,7 @@ jobs:
       - name: Install Three.js and headless browser
         working-directory: engine/threejs
         run: |
-          npm install
+          npm ci
           npx playwright install --with-deps chromium
       - name: Run JavaScript motion tests
         working-directory: engine/threejs
@@ -45,8 +50,8 @@ jobs:
             "version": 4,
             "title": "Ivy Clips Three.js smoke render",
             "scenes": [
-              {"id":"smoke_01","duration":0.8,"narration":"A new scene begins.","environment":"city","character_ids":["ivy"],"character_positions":[0],"action":"talk","camera":"push_in","props":["hero_object"]},
-              {"id":"smoke_02","duration":0.8,"narration":"The camera moves through a three dimensional world.","environment":"railway","character_ids":["ivy","aloysius"],"character_positions":[-0.9,0.9],"action":"react","camera":"orbit_right","props":["reveal_object"]}
+              {"id":"smoke_01","duration":0.8,"narration":"A new scene begins.","environment":"city","character_ids":["ivy"],"character_positions":[0],"action":"talk","camera":"push_in"},
+              {"id":"smoke_02","duration":0.8,"narration":"The camera moves through a three dimensional world.","environment":"railway","character_ids":["ivy","aloysius"],"character_positions":[-0.9,0.9],"action":"react","camera":"orbit_right"}
             ]
           }
           JSON
