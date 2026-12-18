@@ -123,16 +123,17 @@ class VideoWorkflow(private val context: Context) {
         return "Movies/Ivy Clips/" + name
     }
 
-    fun create(topic: String, script: String, seconds: Int, token: String, status: (String) -> Unit): Output {
+    fun create(topic: String, script: String, seconds: Int, token: String, styleProfile: String = "ivy_reference", status: (String) -> Unit): Output {
         val started = System.currentTimeMillis()
         val inputs = JSONObject()
             .put("topic", topic)
             .put("script", script)
             .put("duration", seconds.toString())
             .put("use_ai", false)
+            .put("style_profile", styleProfile)
             .put("voice", "en-gb")
             .put("speed", "155")
-        request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render.yml/dispatches",
+        request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/dispatches",
             token, JSONObject().put("ref", "main").put("inputs", inputs))
         status("Job submitted. Waiting for the video renderer…")
 
@@ -163,7 +164,7 @@ class VideoWorkflow(private val context: Context) {
             val state = run.optString("status")
             status(when (state) {
                 "queued" -> "Video job queued…"
-                "in_progress" -> "Generating scenes, 3D backgrounds, animated characters and voice-over…"
+                "in_progress" -> "Rendering V4 reference-driven scenes, characters, camera moves and voice-over…"
                 "completed" -> "Rendering finished. Downloading your MP4…"
                 else -> "Video production: " + state
             })
@@ -181,7 +182,7 @@ class VideoWorkflow(private val context: Context) {
         var zipUrl = ""
         for (i in 0 until artifacts.length()) {
             val item = artifacts.getJSONObject(i)
-            if (item.optString("name") == "ivy-clips-3-video-and-storyboard") {
+            if (item.optString("name") == "ivy-clips-v4-video-and-storyboard") {
                 zipUrl = item.optString("archive_download_url")
                 break
             }
