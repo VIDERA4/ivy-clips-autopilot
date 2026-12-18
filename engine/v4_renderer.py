@@ -188,6 +188,9 @@ def camera_frame(im, scene, p, style):
 
 def make_frame(scene, idx, count, frame, total_frames, elapsed, speech_dur, style, chars, templates, palette, path):
  scene=resolve_scene(scene,templates); im=Image.new("RGB",(W,H)); draw_bg(im,scene,frame,style,palette)
+ dof=scene.get("depth_of_field","deep")
+ if dof=="shallow": im=im.filter(ImageFilter.GaussianBlur(2.4))
+ elif dof=="medium": im=im.filter(ImageFilter.GaussianBlur(1.0))
  layer=Image.new("RGBA",(W,H),(0,0,0,0))
  ids=scene.get("character_ids") or [scene.get("character","ivy")]
  positions=scene.get("character_positions") or ([.34,.68][:len(ids)] if len(ids)>1 else [float(scene.get("character_x",.5))])
