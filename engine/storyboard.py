@@ -6,7 +6,6 @@ With GEMINI_API_KEY it can ask Gemini for a structured storyboard.
 import argparse
 import json
 import os
-import re
 import urllib.request
 from pathlib import Path
 
@@ -113,7 +112,7 @@ def main():
     parser.add_argument("--duration", type=int, choices=[60, 75, 90], default=60)
     parser.add_argument("--output", default="examples/generated-storyboard.json")
     parser.add_argument("--ai", action="store_true", help="Use Gemini when GEMINI_API_KEY is configured.")
-    parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
+    parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"))
     args = parser.parse_args()
     if args.ai and os.environ.get("GEMINI_API_KEY"):
         result = gemini_story(args.topic, args.duration, args.model)
