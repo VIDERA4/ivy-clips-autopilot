@@ -222,6 +222,9 @@ def make_frame(scene, idx, count, frame, total_frames, elapsed, speech_dur, styl
  lighting=scene.get("lighting",scene.get("lighting_profile","warm_directional"))
  if lighting in ("dramatic_rim","spotlight"): im=ImageEnhance.Contrast(im).enhance(1.16)
  elif lighting=="soft_key": im=ImageEnhance.Contrast(im).enhance(.94)
+ tint={"golden_hour":"#F3B46B","warm_directional":"#F3B46B","night_blue":"#456A9B","cool":"#80A9D1"}.get(lighting)
+ if tint:
+  overlay=Image.new("RGB",im.size,tint); im=Image.blend(im,overlay,.075)
  if style.get("reference_influence",0)>0: im=ImageEnhance.Color(im).enhance(1.0+.22*float(style["reference_influence"]))
  im.save(path,quality=90)
 
