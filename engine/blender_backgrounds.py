@@ -132,19 +132,26 @@ def setup_scene(kind):
     camera = bpy.context.object
     target = Vector((0,1.5,3.1))
     camera.rotation_euler = (target-camera.location).to_track_quat("-Z","Y").to_euler()
-    camera.data.lens = 40
+    camera.data.lens = 48
+    camera.data.dof.use_dof = False
     bpy.context.scene.camera = camera
     world = bpy.context.scene.world
     world.color = (0.12,0.12,0.12)
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.16,0.19,0.24,1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.55
     bpy.ops.object.light_add(type="AREA", location=(0,-5,11))
     key = bpy.context.object
     key.data.energy = 1800
     key.data.shape = "DISK"
     key.data.size = 9
     key.rotation_euler = (math.radians(25),0,0)
+    bpy.ops.object.light_add(type="AREA", location=(-7,2,6))
+    rim = bpy.context.object
+    rim.data.energy = 1250
+    rim.data.shape = "DISK"
+    rim.data.size = 6
+    rim.rotation_euler = (math.radians(35), 0, math.radians(-35))
     bpy.ops.object.light_add(type="AREA", location=(7,3,7))
     fill = bpy.context.object
     fill.data.energy = 900
@@ -157,7 +164,9 @@ def setup_scene(kind):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
-    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.render.image_settings.color_depth = "8"
     scene.render.image_settings.color_mode = "RGB"
 
 def main():
