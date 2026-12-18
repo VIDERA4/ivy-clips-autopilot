@@ -54,11 +54,13 @@ class OfflineMp4Encoder {
 
             fun drain(endOfStream: Boolean) {
                 var keepDraining = true
+                var emptyPolls = 0
                 while (keepDraining) {
-                    val outputIndex = codec.dequeueOutputBuffer(info, if (endOfStream) 10_000 else 10_000)
+                    val outputIndex = codec.dequeueOutputBuffer(info, 1_000)
                     when {
                         outputIndex == MediaCodec.INFO_TRY_AGAIN_LATER -> {
-                            if (!endOfStream) keepDraining = false
+                            emptyPolls++
+                            if (!endOfStream || emptyPolls >= 30) keepDraining = false
                         }
                         outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                             check(!muxerStarted) { "Encoder changed output format more than once." }
@@ -67,6 +69,7 @@ class OfflineMp4Encoder {
                             muxerStarted = true
                         }
                         outputIndex >= 0 -> {
+                            emptyPolls = 0
                             val encoded = codec.getOutputBuffer(outputIndex)
                                 ?: throw IllegalStateException("Encoder returned an empty output buffer.")
                             if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) {
