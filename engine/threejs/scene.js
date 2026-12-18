@@ -32,9 +32,9 @@ function makeLimb(parent,length,radius,material) {
   const mesh=outlinedMesh(pivot,geometry,material,[0,-length/2,0],1,true);
   return {pivot,mesh};
 }
-function addActor(id,index,x,scale=1) {
+function addActor(parentScene,id,index,x,scale=1) {
   const seed=hash(id), color=CHARACTER_COLORS[seed%CHARACTER_COLORS.length];
-  const root=new THREE.Group(); root.position.set(x,0,0); root.scale.setScalar(scale); scene.add(root);
+  const root=new THREE.Group(); root.position.set(x,0,0); root.scale.setScalar(scale); parentScene.add(root);
   const body=toon(color), skin=toon(0xffdfc5), ink=basic(0x17151d);
   const torso=outlinedMesh(root,new THREE.CapsuleGeometry(.34,.7,6,12),body,[0,1.22,0],1);
   torso.scale.set(.92,1.12,.62);
@@ -80,70 +80,6 @@ function addTree(parent,x,z,size=1) {
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(size);parent.add(g);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.25,9),standard(0x604633));trunk.position.y=.62;trunk.castShadow=true;g.add(trunk);
   const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.1,9),toon(0x497652));crown.position.y=2.15;crown.castShadow=true;g.add(crown);
-}
-function buildEnvironment(data) {
-  disposeGroup(env); props=[];
-  const key=String(data.environment||data.environment_id||"city").toLowerCase().replaceAll(" ","_");
-  const sky=PALETTES[key]||PALETTES.city;
-  env.add(new THREE.Mesh(new THREE.PlaneGeometry(80,45),new THREE.MeshBasicMaterial({color:sky})).translateZ(-22).translateY(8));
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),standard(key==="beach"?0xd0b58a:key==="desert"?0xb98a5b:0x424650));
-  ground.rotation.x=-Math.PI/2;ground.position.y=-.06;ground.receiveShadow=true;env.add(ground);
-  const path=new THREE.Mesh(new THREE.PlaneGeometry(13,42),standard(key==="beach"?0xe0c999:0x77736e));
-  path.rotation.x=-Math.PI/2;path.position.set(0,.006,2);env.add(path);
-  // Distant skyline/mountains provide a clear far plane for portrait compositions.
-  if(["mountains","castle","forest","beach","desert"].includes(key)){
-    for(let i=0;i<9;i++){
-      const h=5+(i*7%8),geo=key==="mountains"||key==="castle"?new THREE.ConeGeometry(3.2+(i%2),h,6):new THREE.SphereGeometry(1,12,8);
-      const ridge=new THREE.Mesh(geo,standard(i%2?0x526b7c:0x718b8c));ridge.scale.set(key==="forest"?2.2:1.5,key==="forest"?1.8:1,1);
-      ridge.position.set(-22+i*5.5,key==="forest"?1.2:h/2-1,-13-(i%3)*2);env.add(ridge);
-    }
-  } else {
-    for(let i=0;i<13;i++){
-      const h=4+(i*7%11),w=1.7+(i%3)*.6,x=-23+i*3.9,z=-13-(i%3)*1.3;
-      const b=addBox(env,w,h,2.4,i%2?0x3b4b61:0x596779,x,h/2-.1,z);
-      for(let y=1;y<h-.4;y+=1.15){
-        const win=new THREE.Mesh(new THREE.PlaneGeometry(.24,.32),basic(i%3?0xf2d39a:0x9cc7d7));
-        win.position.set(x-w*.22,y,z+1.22);env.add(win);
-        const win2=win.clone();win2.position.x=x+w*.22;env.add(win2);
-      }
-    }
-  }
-  // Midground structures, trees and practical light sources.
-  if(["city","street","office","home","forest","castle"].includes(key)){
-    for(let i=0;i<7;i++)addTree(env,-13+i*4.2,-3-(i%2)*2,.72+(i%3)*.12);
-  }
-  if(key==="office"||key==="laboratory"||key==="server_room"||key==="warehouse"){
-    addBox(env,9,3.2,.35,key==="server_room"?0x26394e:0x59616c,0,1.6,-4);
-    for(let i=0;i<5;i++){
-      const rack=addBox(env,1.05,2.8,.65,key==="server_room"?0x182a40:0x68717a,-4+i*2,1.4,-3.55);
-      for(let y=.5;y<2.5;y+=.55){
-        const led=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,.035),basic(i%2?0x5fe3c1:0x75baff));
-        led.position.set(rack.position.x-.25,y,-3.19);env.add(led);
-      }
-    }
-  }
-  // Foreground framing creates depth without obscuring the characters.
-  for(const side of [-1,1]){
-    const post=addBox(env,.34,5,.42,0x282a35,side*9,2.45,4.4);
-    post.material=standard(0x282a35);
-  }
-  const sun=new THREE.Mesh(new THREE.SphereGeometry(1.35,18,14),basic(0xffd49a));sun.position.set(7,9,-17);env.add(sun);
-  const specs=Array.isArray(data.props)?data.props:[];
-  specs.forEach((p,i)=>{
-    const g=new THREE.Group();g.position.set((i-(specs.length-1)/2)*1.3,.55,-1.8);env.add(g);
-    const base=addBox(g,.72,.72,.72,0xf0b94f,0,0,0,{toon:true});
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),toon(0xffe4aa));cap.position.y=.48;g.add(cap);
-    props.push(g);
-  });
-  scene.add(env);
-}
-function setupScene(data,index) {
-  actors.forEach(a=>{scene.remove(a.root);disposeGroup(a.root);});actors=[];
-  buildEnvironment(data);
-  const ids=data.character_ids||(data.character?[data.character]:["ivy"]);
-  const positions=data.character_positions||ids.map((_,i)=>ids.length===1?0:(i===0?-.95:.95));
-  ids.forEach((id,i)=>actors.push(addActor(id,i,Number(positions[i]??0),Number(data.character_scale||1))));
-  activeId=index;
 }
 function cameraKeys(data) {
   const shot=String(data.shot_size||"medium").toLowerCase();
@@ -198,7 +134,7 @@ export function createIvyScene(canvas,{width=432,height=768}={}) {
       (Array.isArray(data.props)?data.props:[]).forEach((p,i)=>{const g=new THREE.Group();g.position.set((i-(data.props.length-1)/2)*1.3,.55,-1.8);environment.add(g);addBox(g,.72,.72,.72,0xf0b94f,0,0,0,{toon:true});const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),toon(0xffe4aa));cap.position.y=.48;g.add(cap);props.push(g);});
       originalScene.add(environment);
       const ids=data.character_ids||(data.character?[data.character]:["ivy"]),positions=data.character_positions||ids.map((_,i)=>ids.length===1?0:(i===0?-.95:.95));
-      actors=ids.map((id,i)=>addActor(id,i,Number(positions[i]??0),Number(data.character_scale||1)));
+      actors=ids.map((id,i)=>addActor(originalScene,id,i,Number(positions[i]??0),Number(data.character_scale||1)));
       activeId=index;
     }
     const p=clamp01(progress),ease=M.smooth(p),move=String(data.camera||"push_in").toLowerCase();
