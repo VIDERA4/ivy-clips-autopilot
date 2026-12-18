@@ -47,7 +47,13 @@ class OfflineProductionPipeline(private val context: Context) {
 
         status("Rendering " + frameTotal + " animated frames locally on this phone…")
         val videoOnly = File(work, "video-only.mp4")
-        OfflineMp4Encoder().encode(frames, videoOnly, width, height, fps, 2_500_000)
+        OfflineMp4Encoder().encode(
+            frames, videoOnly, width, height, fps, 2_500_000
+        ) { completedFrames ->
+            if (completedFrames % fps == 0) {
+                status("Rendered " + (completedFrames / fps) + "/" + durationSeconds + " seconds of animation…")
+            }
+        }
 
         status("Encoding narration and merging audio/video locally…")
         val finalMp4 = File(work, "Ivy_Clips_Final.mp4")
