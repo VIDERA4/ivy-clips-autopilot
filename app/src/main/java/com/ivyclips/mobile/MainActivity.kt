@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -18,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +38,7 @@ private val Panel = Color(0xFF1B2130)
 private val Lime = Color(0xFFB7F36B)
 private val Muted = Color(0xFF9AA5B8)
 
+// Offline renderer status updates are streamed from the local production pipeline.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -222,13 +223,16 @@ class MainActivity : ComponentActivity() {
     private fun IvyClipsApp() {
         var topic by remember { mutableStateOf("") }
         var script by remember { mutableStateOf("") }
-        val workflow = remember { VideoWorkflow(this@MainActivity) }
-        var githubToken by remember { mutableStateOf(workflow.loadToken()) }
         var isProducing by remember { mutableStateOf(false) }
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
         var status by remember { mutableStateOf("Ready to create offline") }
         var savedPath by remember { mutableStateOf("") }
+        DisposableEffect(isProducing) {
+            if (isProducing) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        }
         MaterialTheme(colorScheme = darkColorScheme(
             primary = Lime, background = Ink, surface = Panel,
             onPrimary = Ink, onBackground = Color.White, onSurface = Color.White
@@ -242,7 +246,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("MOBILE STUDIO  •  OFFLINE STORYBOARD + CLOUD VIDEO", color = Muted, fontSize = 10.sp)
+                            Text("MOBILE STUDIO  •  LOCAL VIDEO PRODUCTION", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
@@ -265,20 +269,6 @@ class MainActivity : ComponentActivity() {
                                 placeholder = { Text("Paste your complete narration here…") }, minLines = 7,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Spacer(Modifier.height(18.dp))
-                            Text("ONE-TIME GITHUB CONNECTION", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(value = githubToken, onValueChange = { githubToken = it }, modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read. The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
-                            OutlinedButton(onClick = {
-                                if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
-                                    try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
-                                    catch (e: Exception) { status = "Could not save token: " + e.message }
-                                } else status = "Paste a valid GitHub token first."
-                            }, modifier = Modifier.fillMaxWidth()) { Text("SAVE GITHUB CONNECTION") }
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Spacer(Modifier.height(10.dp))
@@ -341,26 +331,33 @@ class MainActivity : ComponentActivity() {
                             ) { Text(if (isVoiceoverProducing) "GENERATING OFFLINE VOICE…" else "GENERATE OFFLINE VOICE-OVER") }
                             Spacer(Modifier.height(12.dp))
                             Button(enabled = !isProducing && !isVoiceoverProducing, onClick = {
-                                val savedToken = workflow.loadToken()
                                 if (topic.isBlank()) status = "Enter a video topic first."
                                 else if (script.isBlank()) status = "Paste your complete voice-over script first."
-                                else if (savedToken.isBlank()) status = "Save your one-time GitHub connection first."
                                 else {
                                     isProducing = true
-                                    status = "Starting complete video production…"
+                                    status = "Starting fully offline production…"
                                     Thread {
                                         try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken) { message ->
+                                            val pipeline = OfflineProductionPipeline(this@MainActivity)
+                                            val output = pipeline.create(topic.trim(), script.trim(), duration) { message ->
                                                 runOnUiThread { status = message }
                                             }
-                                            output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
+                                            val storyboardMessage = try {
+                                                saveStoryboardImageToGallery(topic.trim(), duration, output.storyboard)
+                                                " Storyboard PNG also saved to Pictures → Ivy Clips."
+                                            } catch (storyboardError: Exception) {
+                                                " Storyboard PNG export needs attention: " + storyboardError.message
+                                            }
                                             runOnUiThread {
-                                                savedPath = output.galleryVideoPath
-                                                status = "Finished MP4 saved to Gallery → Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips."
+                                                savedPath = output.galleryPath
+                                                status = "Fully local MP4 saved to Gallery → Movies → Ivy Clips." + storyboardMessage
                                                 isProducing = false
                                             }
                                         } catch (e: Exception) {
-                                            runOnUiThread { status = "Production stopped: " + e.message; isProducing = false }
+                                            runOnUiThread {
+                                                status = "Offline production stopped: " + e.message
+                                                isProducing = false
+                                            }
                                         }
                                     }.start()
                                 }
@@ -392,11 +389,11 @@ class MainActivity : ComponentActivity() {
                     listOf(
                         "Script-based offline storyboard" to "Your exact narration is split into timed scenes without internet",
                         "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
-                        "2D animated characters" to "Included in the video renderer",
-                        "Blender 3D environments" to "Included in the video renderer",
-                        "Synthetic voice-over and MP4" to "Generated and saved automatically",
+                        "2D animated characters" to "Procedurally animated stickman scenes are rendered locally",
+                        "2.5D cinematic environments" to "Perspective grids, gradients and lighting; full 3D scenes are not implemented",
+                        "H.264 video + AAC narration" to "Local encoder and merger added; physical-device validation pending",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
-                        "Offline MP4 renderer" to "Next implementation stage; current MP4 rendering still uses GitHub Actions"
+                        "Offline MP4 renderer" to "Local production pipeline wired into Create Complete Video; build and phone tests pending"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)
