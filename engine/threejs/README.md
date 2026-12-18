@@ -1,15 +1,30 @@
-# Ivy Clips Three.js Engine — staged port
+# Ivy Clips Three.js Engine — V4 scene pipeline
 
-This folder is the first isolated porting milestone for the original cartoon-short-kit Three.js renderer.
+This is a rebuilt Three.js scene runtime around the motion primitives already staged in this folder. It is deliberately isolated from the legacy Python/Pillow V3/V4 renderer.
 
-## Included in this stage
-- `motion.js`: deterministic easing, spline camera interpolation, idle/breathing, blink and walk helpers ported from the supplied kit.
-- `package.json`: pins the Three.js runtime dependency for the upcoming scene-engine port.
+## Pipeline
+- `scene.js`: real Three.js 3D scene graph, lighting, environments, character geometry, props, camera motion and frame updates.
+- `renderer.html` / `renderer.js`: browser entry point for deterministic frame rendering.
+- `render.mjs`: Playwright frame capture, narration generation, FFmpeg muxing, contact-sheet generation and QA gate.
+- `timing.py`: audio-first per-scene timeline built from measured WAV durations; narration is not truncated to fit storyboard estimates.
+- `contact_sheet.py`: labelled visual previews from representative rendered frames.
+- `qa.py`: validates storyboard fields, rendered frame assets, MP4 dimensions, codecs, duration and audio presence.
+- `motion.js`: easing, camera spline, idle, blink and walk helpers.
+- `motion.test.js` and `../../tests/test_threejs_pipeline.py`: deterministic motion, audio timing and QA tests.
 
-## Source audit / blockers
-The supplied `cartoon-short-kit-optimized.zip` contains `engine/main.js`, `paint.js`, `motion.js`, and `roman.js`, but the archive does **not** contain several imports required by `main.js`: `engine/lib/three.module.js`, `engine/toon.js`, and `engine/story.js`. The example story lives separately under `example/soldier/story.js` and is coupled to the original scene. The original main module therefore cannot be copied into this app and executed as-is.
+## Run locally
+Requirements: Node 20+, Python 3.11+, FFmpeg/ffprobe, eSpeak NG.
 
-This first commit deliberately ports the reusable motion layer without pretending the complete renderer is already integrated. Next stages will rebuild the missing scene/story adapter, port the procedural texture and character systems, and connect the resulting frame renderer to the existing V4 MP4 pipeline. V3 remains untouched.
+```bash
+cd engine/threejs
+npm install
+npx playwright install chromium
+node render.mjs --storyboard ../../examples/storyboard-v4.json --output ../../dist/ivy-clips-threejs.mp4
+```
 
-## Coordinate and output contract
-The target remains portrait 9:16. Scene data comes from `engine/v4_storyboard.py`; the Three.js runtime will consume that JSON through an adapter rather than changing the user's narration or the existing storyboard format.
+The output directory receives the MP4, a scene contact sheet, a timing map, a storyboard copy and a machine-readable QA report. The renderer defaults to 1080x1920 at 15 fps. Voice is synthesized per scene with eSpeak NG so measured speech duration drives the timeline. Use `--voice en-gb` or `--voice en-us`.
+
+## Integration boundary
+The original uploaded renderer archive is not present as an accessible source file in this repository or current file library. The earlier kit notes also identify missing `three.module.js`, `toon.js` and `story.js` dependencies in the archive's main module. Therefore this implementation rebuilds the scene/story adapter and rendering path from the documented contract and available motion helpers; it does not claim a byte-for-byte port of unavailable source files. Once the complete original archive and dependencies are available, its procedural paint, toon post-processing and character modules can be ported into this scene runtime.
+
+The pipeline is a 3D scene foundation, not yet a full bespoke rigging/physics/cloth simulation system. V3 remains untouched. Do not merge PR #5 until the new CI render artifact and Android build are inspected.
