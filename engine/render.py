@@ -204,7 +204,14 @@ def make_frame(scene, scene_index, scene_count, frame_no, scene_frames, global_f
         image = Image.blend(image, nxt, min(0.8, alpha*0.8))
     image.save(path, optimize=True)
 
-def speak(text, output, voice, speed):
+def speak(text, output, voice, speed, provider="offline", piper_voice="en_GB-alan-medium"):
+    if provider == "piper":
+        engine = shutil.which("piper")
+        if not engine:
+            raise RuntimeError("Piper TTS is missing. Install the piper-tts package before rendering.")
+        subprocess.run([engine, "--model", piper_voice, "--output_file", str(output)],
+                       input=text, text=True, check=True)
+        return
     engine = shutil.which("espeak-ng") or shutil.which("espeak")
     if not engine:
         raise RuntimeError("eSpeak NG is missing. Install it before rendering.")
@@ -220,6 +227,8 @@ def main():
     parser.add_argument("--output", default="dist/ivy-clips.mp4")
     parser.add_argument("--voice", default="en-gb")
     parser.add_argument("--speed", type=int, default=155)
+    parser.add_argument("--tts-provider", choices=["piper", "offline"], default="piper", help="Piper is the free local neural voice; offline uses eSpeak NG.")
+    parser.add_argument("--piper-voice", default="en_GB-alan-medium", help="Piper voice model name.")
     parser.add_argument("--target-duration", type=int, choices=[60, 75, 90], default=60)
     parser.add_argument("--background-dir", default="dist/backgrounds")
     args = parser.parse_args()
@@ -239,7 +248,7 @@ def main():
         for i, scene in enumerate(scenes):
             wav = tmp / f"speech_{i:03d}.wav"
             text = str(scene.get("narration") or scene.get("caption") or "")
-            speak(text, wav, args.voice, args.speed)
+            speak(text, wav, args.voice, args.speed, args.tts_provider, args.piper_voice)
             speech = duration_wav(wav)
             duration = max(float(scene.get("duration", requested)), speech + 0.35)
             audio_files.append(wav)

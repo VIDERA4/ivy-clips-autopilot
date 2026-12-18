@@ -53,6 +53,36 @@ def offline_story(topic, duration):
         "scenes": scenes
     }
 
+def script_story(topic, script, duration):
+    """Turn the creator's supplied narration into timed visual scenes without rewriting it."""
+    words = script.split()
+    if len(words) < 30:
+        raise ValueError("Your script needs at least 30 words for a 60-90 second video.")
+    count = SCENE_COUNT[duration]
+    scenes = []
+    for i in range(count):
+        start = round(i * len(words) / count)
+        end = round((i + 1) * len(words) / count)
+        narration = " ".join(words[start:end])
+        scenes.append({
+            "duration": duration / count,
+            "heading": f"THE STORY — {i + 1:02d}",
+            "caption": " ".join(words[start:min(end, start + 10)]),
+            "narration": narration,
+            "environment": ENVIRONMENTS[i % len(ENVIRONMENTS)],
+            "action": ACTIONS[i % len(ACTIONS)],
+            "camera": ["push_in", "pan_left", "pan_right", "pull_out"][i % 4],
+            "character": "ivy" if i % 3 else "companion",
+            "transition": "crossfade"
+        })
+    return {
+        "title": topic.strip()[:80],
+        "duration_target": duration,
+        "generation_mode": "creator-script",
+        "script_preserved": True,
+        "scenes": scenes
+    }
+
 def gemini_story(topic, duration, model):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -112,9 +142,13 @@ def main():
     parser.add_argument("--duration", type=int, choices=[60, 75, 90], default=60)
     parser.add_argument("--output", default="examples/generated-storyboard.json")
     parser.add_argument("--ai", action="store_true", help="Use Gemini when GEMINI_API_KEY is configured.")
+    parser.add_argument("--script-file", help="Optional UTF-8 narration script file. When supplied, the script is preserved and divided into scenes.")
     parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"))
     args = parser.parse_args()
-    if args.ai and os.environ.get("GEMINI_API_KEY"):
+    if args.script_file:
+        script = Path(args.script_file).read_text(encoding="utf-8").strip()
+        result = script_story(args.topic, script, args.duration)
+    elif args.ai and os.environ.get("GEMINI_API_KEY"):
         result = gemini_story(args.topic, args.duration, args.model)
     else:
         result = offline_story(args.topic, args.duration)
