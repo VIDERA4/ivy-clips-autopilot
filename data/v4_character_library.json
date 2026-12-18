@@ -1,0 +1,2807 @@
+{
+  "schema_version": 1,
+  "source": "Uploaded cartoon-short-kit/LIBRARY/character_library.md",
+  "count": 100,
+  "characters": [
+    {
+      "id": "CHAR_001",
+      "name": "Tech CEO",
+      "outfit": "charcoal suit, white shirt, tie",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "tech_ceo"
+    },
+    {
+      "id": "CHAR_002",
+      "name": "Startup founder",
+      "outfit": "dark hoodie and jeans",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "startup_founder"
+    },
+    {
+      "id": "CHAR_003",
+      "name": "Investor",
+      "outfit": "navy blazer and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "investor"
+    },
+    {
+      "id": "CHAR_004",
+      "name": "Bank manager",
+      "outfit": "formal suit and folder",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "bank_manager"
+    },
+    {
+      "id": "CHAR_005",
+      "name": "Office employee",
+      "outfit": "smart casual shirt and trousers",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "office_employee"
+    },
+    {
+      "id": "CHAR_006",
+      "name": "Reporter",
+      "outfit": "blazer and handheld microphone",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "reporter"
+    },
+    {
+      "id": "CHAR_007",
+      "name": "Customer",
+      "outfit": "casual clothing and shopping bag",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "customer"
+    },
+    {
+      "id": "CHAR_008",
+      "name": "Student",
+      "outfit": "backpack and casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "student"
+    },
+    {
+      "id": "CHAR_009",
+      "name": "Teacher",
+      "outfit": "smart outfit and book",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "teacher"
+    },
+    {
+      "id": "CHAR_010",
+      "name": "Doctor",
+      "outfit": "white coat and stethoscope",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "doctor"
+    },
+    {
+      "id": "CHAR_011",
+      "name": "Lawyer",
+      "outfit": "formal suit and briefcase",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "lawyer"
+    },
+    {
+      "id": "CHAR_012",
+      "name": "Scientist",
+      "outfit": "lab coat and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "scientist"
+    },
+    {
+      "id": "CHAR_013",
+      "name": "Engineer",
+      "outfit": "work shirt and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "engineer"
+    },
+    {
+      "id": "CHAR_014",
+      "name": "Construction worker",
+      "outfit": "high-visibility vest and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "construction_worker"
+    },
+    {
+      "id": "CHAR_015",
+      "name": "Chef",
+      "outfit": "chef jacket and hat",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "chef"
+    },
+    {
+      "id": "CHAR_016",
+      "name": "Generic police officer",
+      "outfit": "generic fictional uniform",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "generic_police_officer"
+    },
+    {
+      "id": "CHAR_017",
+      "name": "Firefighter",
+      "outfit": "protective jacket and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "firefighter"
+    },
+    {
+      "id": "CHAR_018",
+      "name": "Older adult",
+      "outfit": "cardigan and relaxed posture",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "older_adult"
+    },
+    {
+      "id": "CHAR_019",
+      "name": "Parent",
+      "outfit": "everyday comfortable clothes",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "parent"
+    },
+    {
+      "id": "CHAR_020",
+      "name": "Child",
+      "outfit": "bright casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "child"
+    },
+    {
+      "id": "CHAR_021",
+      "name": "Athlete",
+      "outfit": "sportswear",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "athlete"
+    },
+    {
+      "id": "CHAR_022",
+      "name": "Artist",
+      "outfit": "paint-stained apron",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "artist"
+    },
+    {
+      "id": "CHAR_023",
+      "name": "Mechanic",
+      "outfit": "coveralls and tool belt",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "mechanic"
+    },
+    {
+      "id": "CHAR_024",
+      "name": "Delivery worker",
+      "outfit": "simple uniform and parcel",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "delivery_worker"
+    },
+    {
+      "id": "CHAR_025",
+      "name": "Generic background character",
+      "outfit": "neutral casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 1,
+      "continuity_key": "generic_background_character"
+    },
+    {
+      "id": "CHAR_026",
+      "name": "Tech CEO variant 2",
+      "outfit": "charcoal suit, white shirt, tie",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "tech_ceo"
+    },
+    {
+      "id": "CHAR_027",
+      "name": "Startup founder variant 2",
+      "outfit": "dark hoodie and jeans",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "startup_founder"
+    },
+    {
+      "id": "CHAR_028",
+      "name": "Investor variant 2",
+      "outfit": "navy blazer and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "investor"
+    },
+    {
+      "id": "CHAR_029",
+      "name": "Bank manager variant 2",
+      "outfit": "formal suit and folder",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "bank_manager"
+    },
+    {
+      "id": "CHAR_030",
+      "name": "Office employee variant 2",
+      "outfit": "smart casual shirt and trousers",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "office_employee"
+    },
+    {
+      "id": "CHAR_031",
+      "name": "Reporter variant 2",
+      "outfit": "blazer and handheld microphone",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "reporter"
+    },
+    {
+      "id": "CHAR_032",
+      "name": "Customer variant 2",
+      "outfit": "casual clothing and shopping bag",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "customer"
+    },
+    {
+      "id": "CHAR_033",
+      "name": "Student variant 2",
+      "outfit": "backpack and casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "student"
+    },
+    {
+      "id": "CHAR_034",
+      "name": "Teacher variant 2",
+      "outfit": "smart outfit and book",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "teacher"
+    },
+    {
+      "id": "CHAR_035",
+      "name": "Doctor variant 2",
+      "outfit": "white coat and stethoscope",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "doctor"
+    },
+    {
+      "id": "CHAR_036",
+      "name": "Lawyer variant 2",
+      "outfit": "formal suit and briefcase",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "lawyer"
+    },
+    {
+      "id": "CHAR_037",
+      "name": "Scientist variant 2",
+      "outfit": "lab coat and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "scientist"
+    },
+    {
+      "id": "CHAR_038",
+      "name": "Engineer variant 2",
+      "outfit": "work shirt and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "engineer"
+    },
+    {
+      "id": "CHAR_039",
+      "name": "Construction worker variant 2",
+      "outfit": "high-visibility vest and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "construction_worker"
+    },
+    {
+      "id": "CHAR_040",
+      "name": "Chef variant 2",
+      "outfit": "chef jacket and hat",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "chef"
+    },
+    {
+      "id": "CHAR_041",
+      "name": "Generic police officer variant 2",
+      "outfit": "generic fictional uniform",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "generic_police_officer"
+    },
+    {
+      "id": "CHAR_042",
+      "name": "Firefighter variant 2",
+      "outfit": "protective jacket and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "firefighter"
+    },
+    {
+      "id": "CHAR_043",
+      "name": "Older adult variant 2",
+      "outfit": "cardigan and relaxed posture",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "older_adult"
+    },
+    {
+      "id": "CHAR_044",
+      "name": "Parent variant 2",
+      "outfit": "everyday comfortable clothes",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "parent"
+    },
+    {
+      "id": "CHAR_045",
+      "name": "Child variant 2",
+      "outfit": "bright casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "child"
+    },
+    {
+      "id": "CHAR_046",
+      "name": "Athlete variant 2",
+      "outfit": "sportswear",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "athlete"
+    },
+    {
+      "id": "CHAR_047",
+      "name": "Artist variant 2",
+      "outfit": "paint-stained apron",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "artist"
+    },
+    {
+      "id": "CHAR_048",
+      "name": "Mechanic variant 2",
+      "outfit": "coveralls and tool belt",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "mechanic"
+    },
+    {
+      "id": "CHAR_049",
+      "name": "Delivery worker variant 2",
+      "outfit": "simple uniform and parcel",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "delivery_worker"
+    },
+    {
+      "id": "CHAR_050",
+      "name": "Generic background character variant 2",
+      "outfit": "neutral casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 2,
+      "continuity_key": "generic_background_character"
+    },
+    {
+      "id": "CHAR_051",
+      "name": "Tech CEO variant 3",
+      "outfit": "charcoal suit, white shirt, tie",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "tech_ceo"
+    },
+    {
+      "id": "CHAR_052",
+      "name": "Startup founder variant 3",
+      "outfit": "dark hoodie and jeans",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "startup_founder"
+    },
+    {
+      "id": "CHAR_053",
+      "name": "Investor variant 3",
+      "outfit": "navy blazer and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "investor"
+    },
+    {
+      "id": "CHAR_054",
+      "name": "Bank manager variant 3",
+      "outfit": "formal suit and folder",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "bank_manager"
+    },
+    {
+      "id": "CHAR_055",
+      "name": "Office employee variant 3",
+      "outfit": "smart casual shirt and trousers",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "office_employee"
+    },
+    {
+      "id": "CHAR_056",
+      "name": "Reporter variant 3",
+      "outfit": "blazer and handheld microphone",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "reporter"
+    },
+    {
+      "id": "CHAR_057",
+      "name": "Customer variant 3",
+      "outfit": "casual clothing and shopping bag",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "customer"
+    },
+    {
+      "id": "CHAR_058",
+      "name": "Student variant 3",
+      "outfit": "backpack and casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "student"
+    },
+    {
+      "id": "CHAR_059",
+      "name": "Teacher variant 3",
+      "outfit": "smart outfit and book",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "teacher"
+    },
+    {
+      "id": "CHAR_060",
+      "name": "Doctor variant 3",
+      "outfit": "white coat and stethoscope",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "doctor"
+    },
+    {
+      "id": "CHAR_061",
+      "name": "Lawyer variant 3",
+      "outfit": "formal suit and briefcase",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "lawyer"
+    },
+    {
+      "id": "CHAR_062",
+      "name": "Scientist variant 3",
+      "outfit": "lab coat and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "scientist"
+    },
+    {
+      "id": "CHAR_063",
+      "name": "Engineer variant 3",
+      "outfit": "work shirt and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "engineer"
+    },
+    {
+      "id": "CHAR_064",
+      "name": "Construction worker variant 3",
+      "outfit": "high-visibility vest and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "construction_worker"
+    },
+    {
+      "id": "CHAR_065",
+      "name": "Chef variant 3",
+      "outfit": "chef jacket and hat",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "chef"
+    },
+    {
+      "id": "CHAR_066",
+      "name": "Generic police officer variant 3",
+      "outfit": "generic fictional uniform",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "generic_police_officer"
+    },
+    {
+      "id": "CHAR_067",
+      "name": "Firefighter variant 3",
+      "outfit": "protective jacket and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "firefighter"
+    },
+    {
+      "id": "CHAR_068",
+      "name": "Older adult variant 3",
+      "outfit": "cardigan and relaxed posture",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "older_adult"
+    },
+    {
+      "id": "CHAR_069",
+      "name": "Parent variant 3",
+      "outfit": "everyday comfortable clothes",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "parent"
+    },
+    {
+      "id": "CHAR_070",
+      "name": "Child variant 3",
+      "outfit": "bright casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "child"
+    },
+    {
+      "id": "CHAR_071",
+      "name": "Athlete variant 3",
+      "outfit": "sportswear",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "athlete"
+    },
+    {
+      "id": "CHAR_072",
+      "name": "Artist variant 3",
+      "outfit": "paint-stained apron",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "artist"
+    },
+    {
+      "id": "CHAR_073",
+      "name": "Mechanic variant 3",
+      "outfit": "coveralls and tool belt",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "mechanic"
+    },
+    {
+      "id": "CHAR_074",
+      "name": "Delivery worker variant 3",
+      "outfit": "simple uniform and parcel",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "delivery_worker"
+    },
+    {
+      "id": "CHAR_075",
+      "name": "Generic background character variant 3",
+      "outfit": "neutral casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 3,
+      "continuity_key": "generic_background_character"
+    },
+    {
+      "id": "CHAR_076",
+      "name": "Tech CEO variant 4",
+      "outfit": "charcoal suit, white shirt, tie",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "tech_ceo"
+    },
+    {
+      "id": "CHAR_077",
+      "name": "Startup founder variant 4",
+      "outfit": "dark hoodie and jeans",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "startup_founder"
+    },
+    {
+      "id": "CHAR_078",
+      "name": "Investor variant 4",
+      "outfit": "navy blazer and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "investor"
+    },
+    {
+      "id": "CHAR_079",
+      "name": "Bank manager variant 4",
+      "outfit": "formal suit and folder",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "bank_manager"
+    },
+    {
+      "id": "CHAR_080",
+      "name": "Office employee variant 4",
+      "outfit": "smart casual shirt and trousers",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "office_employee"
+    },
+    {
+      "id": "CHAR_081",
+      "name": "Reporter variant 4",
+      "outfit": "blazer and handheld microphone",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "reporter"
+    },
+    {
+      "id": "CHAR_082",
+      "name": "Customer variant 4",
+      "outfit": "casual clothing and shopping bag",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "customer"
+    },
+    {
+      "id": "CHAR_083",
+      "name": "Student variant 4",
+      "outfit": "backpack and casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "student"
+    },
+    {
+      "id": "CHAR_084",
+      "name": "Teacher variant 4",
+      "outfit": "smart outfit and book",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "teacher"
+    },
+    {
+      "id": "CHAR_085",
+      "name": "Doctor variant 4",
+      "outfit": "white coat and stethoscope",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "doctor"
+    },
+    {
+      "id": "CHAR_086",
+      "name": "Lawyer variant 4",
+      "outfit": "formal suit and briefcase",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "lawyer"
+    },
+    {
+      "id": "CHAR_087",
+      "name": "Scientist variant 4",
+      "outfit": "lab coat and glasses",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "scientist"
+    },
+    {
+      "id": "CHAR_088",
+      "name": "Engineer variant 4",
+      "outfit": "work shirt and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "engineer"
+    },
+    {
+      "id": "CHAR_089",
+      "name": "Construction worker variant 4",
+      "outfit": "high-visibility vest and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "construction_worker"
+    },
+    {
+      "id": "CHAR_090",
+      "name": "Chef variant 4",
+      "outfit": "chef jacket and hat",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "chef"
+    },
+    {
+      "id": "CHAR_091",
+      "name": "Generic police officer variant 4",
+      "outfit": "generic fictional uniform",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "generic_police_officer"
+    },
+    {
+      "id": "CHAR_092",
+      "name": "Firefighter variant 4",
+      "outfit": "protective jacket and helmet",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "firefighter"
+    },
+    {
+      "id": "CHAR_093",
+      "name": "Older adult variant 4",
+      "outfit": "cardigan and relaxed posture",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "older_adult"
+    },
+    {
+      "id": "CHAR_094",
+      "name": "Parent variant 4",
+      "outfit": "everyday comfortable clothes",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "parent"
+    },
+    {
+      "id": "CHAR_095",
+      "name": "Child variant 4",
+      "outfit": "bright casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "child"
+    },
+    {
+      "id": "CHAR_096",
+      "name": "Athlete variant 4",
+      "outfit": "sportswear",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "athlete"
+    },
+    {
+      "id": "CHAR_097",
+      "name": "Artist variant 4",
+      "outfit": "paint-stained apron",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "artist"
+    },
+    {
+      "id": "CHAR_098",
+      "name": "Mechanic variant 4",
+      "outfit": "coveralls and tool belt",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "mechanic"
+    },
+    {
+      "id": "CHAR_099",
+      "name": "Delivery worker variant 4",
+      "outfit": "simple uniform and parcel",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "delivery_worker"
+    },
+    {
+      "id": "CHAR_100",
+      "name": "Generic background character variant 4",
+      "outfit": "neutral casual outfit",
+      "style": "simple readable 2D inked bean-head character, expressive eyes and mouth, bold clean outline",
+      "expressions": [
+        "neutral",
+        "happy",
+        "worried",
+        "shocked",
+        "angry",
+        "sad",
+        "determined",
+        "confused"
+      ],
+      "poses": [
+        "standing",
+        "walking",
+        "running",
+        "sitting",
+        "pointing",
+        "presenting",
+        "holding prop",
+        "reacting"
+      ],
+      "variant": 4,
+      "continuity_key": "generic_background_character"
+    }
+  ]
+}
