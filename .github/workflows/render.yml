@@ -7,6 +7,10 @@ on:
         required: true
         default: "The rise of artificial intelligence"
         type: string
+      script:
+        description: Full voice-over narration script
+        required: true
+        type: string
       duration:
         description: Target video length
         required: true
@@ -75,9 +79,11 @@ jobs:
           TOPIC: ${{ inputs.topic }}
           DURATION: ${{ inputs.duration }}
           USE_AI: ${{ inputs.use_ai }}
+          SCRIPT: ${{ inputs.script }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          args=(--topic "$TOPIC" --duration "$DURATION" --output dist/storyboard.json)
+          printf "%s" "$SCRIPT" > dist/voiceover-script.txt
+          args=(--topic "$TOPIC" --duration "$DURATION" --output dist/storyboard.json --script-file dist/voiceover-script.txt)
           if [[ "$USE_AI" == "true" ]]; then args+=(--ai); fi
           python -m engine.storyboard "${args[@]}"
       - name: Render 60-90 second hybrid video
@@ -101,5 +107,6 @@ jobs:
           path: |
             dist/ivy-clips.mp4
             dist/storyboard.json
+            dist/voiceover-script.txt
           if-no-files-found: error
           retention-days: 7
