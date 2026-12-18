@@ -246,7 +246,25 @@ def main():
  for exe in ("ffmpeg","ffprobe"):
   if not shutil.which(exe): raise SystemExit(f"{exe} is required.")
  data=json.loads(Path(args.storyboard).read_text(encoding="utf-8"))
- chars=load_json(args.characters,{"characters":{}}).get("characters",{})
+ char_data=load_json(args.characters,{"characters":[]})
+ raw_chars=char_data.get("characters",{})
+ if isinstance(raw_chars,list):
+  chars={}
+  palette_bank=[("#315A88","#F3E5D0","#D7A94A"),("#334C43","#F0D8C4","#E18C54"),("#5A3F73","#F7E8D8","#D6B56D"),("#5C4B3F","#E9C9A7","#7BA7C9")]
+  for item in raw_chars:
+   outfit=str(item.get("outfit","")).lower()
+   body,head,accent=palette_bank[(int(item.get("variant",1))-1)%len(palette_bank)]
+   if "white coat" in outfit: body="#E7E9E8"
+   elif "high-visibility" in outfit: body="#E1B832"
+   elif "hoodie" in outfit: body="#344052"
+   elif "charcoal suit" in outfit or "formal suit" in outfit: body="#343B4C"
+   elif "navy" in outfit: body="#263E65"
+   accessory="round spectacles" if "glasses" in outfit else ("small gold pin" if "tie" in outfit else "")
+   chars[item["id"]]={"body_color":body,"head_color":head,"accent":accent,"outline":"#24172D","outline_width":7,"accessory":accessory,"library_name":item.get("name","")}
+  chars.setdefault("ivy",{"body_color":"#315A88","head_color":"#FFF4E8","accent":"#F4C95D","outline":"#24172D","outline_width":7})
+  chars.setdefault("aloysius",{"body_color":"#D86D32","head_color":"#FFF4E8","accent":"#F4C95D","outline":"#24172D","outline_width":7})
+ else:
+  chars=raw_chars
  templates=load_json(args.templates,{"templates":{}}).get("templates",{})
  styles=load_json(args.styles,{"profiles":{}}).get("profiles",{})
  profile_name=data.get("style_profile","ivy_reference")
