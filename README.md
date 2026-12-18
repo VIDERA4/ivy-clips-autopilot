@@ -1,6 +1,6 @@
 # Ivy Clips Autopilot 3.0
 
-A zero-cost-to-start production pipeline for 60, 75 or 90-second vertical YouTube Shorts. It combines a topic-to-storyboard planner, optional Gemini-generated storyboards, offline text-to-speech, animated 2D stick characters, procedural cinematic pseudo-3D environments, camera motion, transitions and timed phrase captions.
+A zero-cost-to-start production pipeline for 60, 75 or 90-second vertical YouTube Shorts. It combines a topic-to-storyboard planner, optional Gemini-generated storyboards, offline text-to-speech, animated 2D stick characters, Blender-rendered low-poly 3D environments, camera motion, transitions and timed phrase captions.
 
 **YouTube publishing is intentionally not included.** The workflow only creates downloadable video and storyboard files.
 
@@ -9,14 +9,14 @@ A zero-cost-to-start production pipeline for 60, 75 or 90-second vertical YouTub
 - Optional Gemini API storyboard generation when a `GEMINI_API_KEY` repository secret is configured and free-tier access is available.
 - Offline template storyboard generation when no Gemini key is configured.
 - 2D stick-character animation with multiple gestures, walking, expressions and narration-driven mouth movement.
-- Procedurally drawn cinematic environments: city, office, studio, home, street and warehouse.
+- Blender-rendered 3D environments: city, office, studio, home, street and warehouse, with a procedural fallback if Blender backgrounds are unavailable.
 - Camera movement options: push-in, pull-out, pan left and pan right.
 - Crossfade-style scene transitions.
 - Phrase-timed subtitles, scene headings and progress indicator.
 - Offline British English or US English TTS using eSpeak NG.
 - 1080x1920 MP4 output, plus editable storyboard JSON.
 
-**Visual accuracy note:** Backgrounds are procedural pseudo-3D illustrations, not photorealistic AI-generated 3D scenes. Mouth movement is approximate narration-driven animation, not phoneme-accurate lip-sync. Captions are phrase-timed estimates, not word-level forced alignment.
+**Visual accuracy note:** Backgrounds are genuine Blender-rendered low-poly 3D scenes, not photorealistic AI-generated scenes. Stickman characters are 2D overlays. Mouth movement is approximate narration-driven animation, not phoneme-accurate lip-sync. Captions are phrase-timed estimates, not word-level forced alignment. Mouth movement is approximate narration-driven animation, not phoneme-accurate lip-sync. Captions are phrase-timed estimates, not word-level forced alignment.
 
 ## Run from GitHub Actions
 1. Open the repository **Actions** tab.
@@ -37,7 +37,7 @@ For AI-generated scripts and scene planning, add a Gemini API key as a repositor
 Gemini free-tier availability, quotas, model access and terms can change. If no key is set, the generator automatically uses its offline template planner. No paid API is required for offline mode.
 
 ## Local setup
-Requires Python 3.11+, FFmpeg and eSpeak NG.
+Requires Python 3.11+, FFmpeg, eSpeak NG and Blender for true 3D environment plates. Without Blender backgrounds, the renderer falls back to procedural illustrated environments.
 
 ```bash
 python -m pip install -r requirements.txt
