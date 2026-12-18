@@ -58,6 +58,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -66,6 +69,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng
           python -m pip install -r requirements.txt
+      - name: Install Three.js renderer and Chromium
+        working-directory: engine/threejs
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
       - name: Validate V4 sources and tests
         run: |
           python -m compileall -q engine tests
@@ -95,12 +103,13 @@ jobs:
           VOICE: ${{ inputs.voice }}
           SPEED: ${{ inputs.speed }}
         run: |
-          python -m engine.v4_renderer --storyboard dist/storyboard-v4.json --output dist/ivy-clips-v4.mp4 --target-duration "$DURATION" --voice "$VOICE" --speed "$SPEED"
+          node engine/threejs/render.mjs --storyboard dist/storyboard-v4.json --output dist/ivy-clips-v4.mp4 --voice "$VOICE" --speed "$SPEED"
       - name: Verify MP4
         run: |
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 dist/ivy-clips-v4.mp4
           ffprobe -v error -show_entries format=duration -of csv=p=0 dist/ivy-clips-v4.mp4
           test -s dist/ivy-clips-v4.mp4
+          python -c 'import json; assert json.load(open("dist/ivy-clips-v4-qa.json"))["passed"]'
       - uses: actions/upload-artifact@v4
         with:
           name: ivy-clips-v4-video-and-storyboard
@@ -108,4 +117,7 @@ jobs:
             dist/ivy-clips-v4.mp4
             dist/storyboard-v4.json
             dist/voiceover-script.txt
+            dist/ivy-clips-v4-contact-sheet.jpg
+            dist/ivy-clips-v4-timing.json
+            dist/ivy-clips-v4-qa.json
           retention-days: 7

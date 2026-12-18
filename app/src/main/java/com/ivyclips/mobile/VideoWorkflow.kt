@@ -105,7 +105,7 @@ class VideoWorkflow(private val context: Context) {
         status("Uploading reference image to the V4 project…")
         var existingSha = ""
         try {
-            val current = JSONObject(request("GET", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path + "?ref=main", token))
+            val current = JSONObject(request("GET", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path + "?ref=ivy-clips-v4/production-kit-integration", token))
             existingSha = current.optString("sha")
         } catch (_: Exception) {
             existingSha = ""
@@ -113,7 +113,7 @@ class VideoWorkflow(private val context: Context) {
         val body = JSONObject()
             .put("message", "Update Ivy Clips V4 visual reference")
             .put("content", Base64.encodeToString(bytes, Base64.NO_WRAP))
-            .put("branch", "main")
+            .put("branch", "ivy-clips-v4/production-kit-integration")
         if (existingSha.isNotBlank()) body.put("sha", existingSha)
         request("PUT", "/repos/VIDERA4/ivy-clips-autopilot/contents/" + path, token, body)
         return path
@@ -159,7 +159,7 @@ class VideoWorkflow(private val context: Context) {
             .put("voice", "en-gb")
             .put("speed", "155")
         request("POST", "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/dispatches",
-            token, JSONObject().put("ref", "main").put("inputs", inputs))
+            token, JSONObject().put("ref", "ivy-clips-v4/production-kit-integration").put("inputs", inputs))
         status("Job submitted. Waiting for the video renderer…")
 
         var runId = 0L
@@ -170,12 +170,12 @@ class VideoWorkflow(private val context: Context) {
             Thread.sleep(10000)
             if (runId == 0L) {
                 val runs = JSONObject(request("GET",
-                    "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render.yml/runs?branch=main&event=workflow_dispatch&per_page=10",
+                    "/repos/VIDERA4/ivy-clips-autopilot/actions/workflows/render-v4.yml/runs?branch=ivy-clips-v4%2Fproduction-kit-integration&event=workflow_dispatch&per_page=10",
                     token)).optJSONArray("workflow_runs") ?: JSONArray()
                 for (i in 0 until runs.length()) {
                     val run = runs.getJSONObject(i)
                     val created = try { java.time.Instant.parse(run.optString("created_at")).toEpochMilli() } catch (_: Exception) { 0L }
-                    if (created >= started - 30000 && run.optString("head_branch") == "main") {
+                    if (created >= started - 30000 && run.optString("head_branch") == "ivy-clips-v4/production-kit-integration") {
                         runId = run.optLong("id")
                         break
                     }
