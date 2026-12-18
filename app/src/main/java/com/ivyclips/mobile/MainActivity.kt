@@ -1,6 +1,14 @@
 package com.ivyclips.mobile
 
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -19,6 +27,9 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private val Ink = Color(0xFF10131B)
 private val Panel = Color(0xFF1B2130)
@@ -64,6 +75,116 @@ class MainActivity : ComponentActivity() {
         return out
     }
 
+    /**
+     * Exports a visual storyboard sheet to the public Pictures/Ivy Clips gallery folder.
+     * MediaStore handles gallery indexing; Android 10+ does not need storage permission.
+     */
+    private fun saveStoryboardImageToGallery(topic: String, seconds: Int, storyboardFile: File): String {
+        val sceneCount = seconds / 7
+        val bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val background = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(16, 19, 27) }
+        val lime = android.graphics.Color.rgb(183, 243, 107)
+        val white = android.graphics.Color.WHITE
+        val muted = android.graphics.Color.rgb(154, 165, 184)
+        val card = android.graphics.Color.rgb(27, 33, 48)
+        canvas.drawColor(background.color)
+
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = white; textSize = 58f; typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }
+        val metaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = lime; textSize = 28f; typeface = android.graphics.Typeface.DEFAULT_BOLD }
+        val headingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = lime; textSize = 27f; typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }
+        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = white; textSize = 22f }
+        val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = muted; textSize = 19f }
+
+        canvas.drawText("IVY CLIPS", 56f, 86f, metaPaint)
+        canvas.drawText("STORYBOARD", 56f, 166f, titlePaint)
+        canvas.drawText(topic.take(48), 56f, 218f, smallPaint)
+        canvas.drawText("$seconds SECONDS  •  $sceneCount SCENES", 56f, 270f, metaPaint)
+
+        val json = JSONObject(storyboardFile.readText())
+        val scenes = json.getJSONArray("scenes")
+        val columns = 2
+        val rows = (sceneCount + columns - 1) / columns
+        val top = 318f
+        val bottom = 1840f
+        val gapX = 22f
+        val gapY = 18f
+        val cardWidth = (968f - gapX) / 2f
+        val cardHeight = (bottom - top - gapY * (rows - 1)) / rows
+
+        fun drawWrapped(text: String, x: Float, startY: Float, maxWidth: Float, paint: Paint, maxLines: Int): Float {
+            val words = text.split(Regex("\\s+"))
+            var line = ""
+            var y = startY
+            var lines = 0
+            for (word in words) {
+                val candidate = if (line.isEmpty()) word else "$line $word"
+                if (paint.measureText(candidate) > maxWidth && line.isNotEmpty()) {
+                    canvas.drawText(line, x, y, paint)
+                    y += paint.textSize * 1.35f
+                    lines++
+                    line = word
+                    if (lines >= maxLines) break
+                } else line = candidate
+            }
+            if (lines < maxLines && line.isNotEmpty()) canvas.drawText(line, x, y, paint)
+            return y
+        }
+
+        for (i in 0 until sceneCount) {
+            val col = i % columns
+            val row = i / columns
+            val left = 56f + col * (cardWidth + gapX)
+            val y = top + row * (cardHeight + gapY)
+            val rect = RectF(left, y, left + cardWidth, y + cardHeight)
+            canvas.drawRoundRect(rect, 22f, 22f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = card })
+            canvas.drawText("SCENE ${i + 1}", left + 22f, y + 40f, smallPaint)
+            val scene = scenes.getJSONObject(i)
+            val heading = scene.optString("heading", "THE STORY")
+            drawWrapped(heading, left + 22f, y + 82f, cardWidth - 44f, headingPaint, 2)
+            drawWrapped(scene.optString("narration", ""), left + 22f, y + 130f, cardWidth - 44f, bodyPaint, 5)
+            canvas.drawText(scene.optString("environment", "studio").uppercase(Locale.getDefault()), left + 22f, y + cardHeight - 22f, smallPaint)
+        }
+
+        val fileName = "Ivy_Clips_Storyboard_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.png"
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Ivy Clips")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+        }
+        val resolver = contentResolver
+        val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val uri = resolver.insert(collection, values) ?: throw IllegalStateException("Gallery could not create an image entry.")
+        try {
+            resolver.openOutputStream(uri)?.use { stream ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
+                    throw IllegalStateException("Could not encode storyboard image.")
+                }
+            } ?: throw IllegalStateException("Gallery image stream was unavailable.")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val ready = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+                resolver.update(uri, ready, null, null)
+            }
+        } catch (error: Exception) {
+            resolver.delete(uri, null, null)
+            throw error
+        } finally {
+            bitmap.recycle()
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            "Pictures/Ivy Clips/$fileName"
+        } else {
+            fileName
+        }
+    }
+
     @Composable
     private fun IvyClipsApp() {
         var topic by remember { mutableStateOf("") }
@@ -87,7 +208,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Spacer(Modifier.height(30.dp))
-                    Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Your next story.\\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
                     Text("Create a storyboard without GitHub, cloud rendering or an internet connection.", color = Muted, fontSize = 14.sp)
                     Spacer(Modifier.height(25.dp))
@@ -112,9 +233,11 @@ class MainActivity : ComponentActivity() {
                                 if (topic.isBlank()) status = "Enter a topic first."
                                 else try {
                                     val file = buildOfflineStoryboard(topic.trim(), duration)
-                                    savedPath = file.absolutePath
-                                    status = "Storyboard saved on this phone."
-                                } catch (e: Exception) { status = "Could not save storyboard: ${e.message}" }
+                                    savedPath = saveStoryboardImageToGallery(topic.trim(), duration, file)
+                                    status = "Storyboard created and automatically saved to your Gallery."
+                                } catch (e: Exception) {
+                                    status = "Could not create or save storyboard: ${e.message}"
+                                }
                             }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(15.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)) {
                                 Text("CREATE OFFLINE STORYBOARD", fontWeight = FontWeight.ExtraBold)
@@ -133,7 +256,7 @@ class MainActivity : ComponentActivity() {
                             Text(status, fontWeight = FontWeight.SemiBold)
                             if (savedPath.isNotBlank()) {
                                 Spacer(Modifier.height(6.dp))
-                                Text(savedPath, color = Muted, fontSize = 10.sp)
+                                Text("Gallery: $savedPath", color = Muted, fontSize = 10.sp)
                             }
                         }
                     }
@@ -142,8 +265,9 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(10.dp))
                     listOf(
                         "Offline storyboard planner" to "Available in this first mobile build",
-                        "2D character animation" to "Next engine module",
-                        "3D scene backgrounds" to "Optimized mobile asset pipeline planned",
+                        "Storyboard saved to Gallery" to "Automatic PNG export after storyboard creation",
+                        "2D character animation" to "Next workflow stage",
+                        "3D scene backgrounds" to "Follows character setup",
                         "Offline voice and MP4 export" to "Next rendering milestone",
                         "YouTube upload" to "Not included; requires internet"
                     ).forEach { item ->
