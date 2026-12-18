@@ -44,11 +44,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int): File {
-        val sentences = Regex("(?<=[.!?])\\s+")
-            .split(script.trim())
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-        require(sentences.isNotEmpty()) { "Paste your narration script first." }
+        // Split by words, not sentences: short scripts must never be duplicated just
+        // to fill the scene count, and long sentences must not disappear.
+        val words = script.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        require(words.isNotEmpty()) { "Paste your narration script first." }
 
         val sceneCount = when (seconds) {
             60 -> 8
@@ -57,10 +56,9 @@ class MainActivity : ComponentActivity() {
         }
         val scenes = JSONArray()
         for (i in 0 until sceneCount) {
-            val from = (i * sentences.size) / sceneCount
-            val until = (((i + 1) * sentences.size) / sceneCount).coerceAtLeast(from + 1)
-            val narration = sentences.subList(from.coerceAtMost(sentences.lastIndex),
-                until.coerceAtMost(sentences.size)).joinToString(" ")
+            val from = (i * words.size) / sceneCount
+            val until = ((i + 1) * words.size) / sceneCount
+            val narration = if (until > from) words.subList(from, until).joinToString(" ") else ""
             scenes.put(JSONObject()
                 .put("duration", seconds.toDouble() / sceneCount)
                 .put("heading", listOf("THE HOOK", "THE BACKGROUND", "THE STORY", "THE TURNING POINT", "THE BIG REVEAL", "WHY IT MATTERS", "THE TAKEAWAY", "THE END")[i % 8])
