@@ -51,7 +51,7 @@ def draw_gradient(draw, top, bottom):
         c = tuple(int(a[i] + (b[i]-a[i])*t) for i in range(3))
         draw.line((0, y, W, y), fill=c)
 
-def draw_environment(draw, kind, frame, camera):
+def draw_procedural_environment(draw, kind, frame, camera):
     top, bottom = ENVIRONMENTS.get(kind, ENVIRONMENTS["city"])
     draw_gradient(draw, top, bottom)
     # Distant atmospheric skyline and layered architecture.
@@ -106,6 +106,16 @@ def draw_environment(draw, kind, frame, camera):
         for k in range(4):
             draw.ellipse((42+k*13, 650-k*12, 90+k*9, 705-k*10), fill="#55775b")
 
+def draw_environment(image, kind, frame, camera, background_dir):
+    background = Path(background_dir) / f"{kind}.png"
+    if background.is_file():
+        scene = Image.open(background).convert("RGB").resize((W+24, H+24), Image.Resampling.LANCZOS)
+        drift = int(8 * math.sin(frame / 65))
+        left = 12 + (drift if camera == "pan_right" else -drift if camera == "pan_left" else 0)
+        image.paste(scene.crop((left, 12, left+W, 12+H)), (0, 0))
+        return
+    draw_procedural_environment(ImageDraw.Draw(image), kind, frame, camera)
+
 def draw_character(draw, x, ground, phase, action, character, speaking):
     color = "#f4f6fa" if character == "ivy" else "#f4d7a2"
     dark = "#101923"
@@ -151,11 +161,11 @@ def phrase_at(words, elapsed, total):
     index = min(len(chunks)-1, int((elapsed/max(total, 0.1))*len(chunks)))
     return chunks[index]
 
-def make_frame(scene, scene_index, scene_count, frame_no, scene_frames, global_frame, total_frames, elapsed, narration_duration, path, next_scene=None):
+def make_frame(scene, scene_index, scene_count, frame_no, scene_frames, global_frame, total_frames, elapsed, narration_duration, path, background_dir, next_scene=None):
     image = Image.new("RGB", (W, H))
     draw = ImageDraw.Draw(image)
     camera = scene.get("camera", "static")
-    draw_environment(draw, scene.get("environment", "city"), global_frame, camera)
+    draw_environment(image, scene.get("environment", "city"), global_frame, camera, background_dir)
     p = frame_no / max(1, scene_frames-1)
     camera_shift = {"pan_left": -int(24*p), "pan_right": int(24*p), "push_in": int(16*p), "pull_out": -int(12*p)}.get(camera, 0)
     x = int(W*(0.5 + 0.035*math.sin(p*2*math.pi))) + camera_shift
@@ -186,7 +196,7 @@ def make_frame(scene, scene_index, scene_count, frame_no, scene_frames, global_f
         alpha = (frame_no-blend_start+1) / max(1, scene_frames-blend_start)
         nxt = Image.new("RGB", (W, H))
         nd = ImageDraw.Draw(nxt)
-        draw_environment(nd, next_scene.get("environment", "city"), global_frame+1, next_scene.get("camera", "static"))
+        draw_environment(nxt, next_scene.get("environment", "city"), global_frame+1, next_scene.get("camera", "static"), background_dir)
         draw_character(nd, W//2, 930, 0.0, next_scene.get("action", "talk"), next_scene.get("character", "ivy"), False)
         image = Image.blend(image, nxt, min(0.8, alpha*0.8))
     image.save(path, optimize=True)
@@ -208,6 +218,7 @@ def main():
     parser.add_argument("--voice", default="en-gb")
     parser.add_argument("--speed", type=int, default=155)
     parser.add_argument("--target-duration", type=int, choices=[60, 75, 90], default=60)
+    parser.add_argument("--background-dir", default="dist/backgrounds")
     args = parser.parse_args()
     for binary in ("ffmpeg", "ffprobe"):
         if not shutil.which(binary):
@@ -254,7 +265,7 @@ def main():
             for j in range(count):
                 path = frames / f"frame_{global_no:06d}.jpg"
                 make_frame(scene, i, len(scenes), j, count, global_no, total_frames,
-                           j/FPS, speech, path, next_scene)
+                           j/FPS, speech, path, args.background_dir, next_scene)
                 global_no += 1
         silent = tmp / "silent.mp4"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS),
