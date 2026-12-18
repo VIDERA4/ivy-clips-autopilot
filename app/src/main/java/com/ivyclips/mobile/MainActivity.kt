@@ -242,7 +242,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("MOBILE STUDIO  •  OFFLINE STORYBOARD + CLOUD VIDEO", color = Muted, fontSize = 10.sp)
+                            Text("MOBILE STUDIO  •  LOCAL VIDEO PRODUCTION", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
@@ -341,26 +341,28 @@ class MainActivity : ComponentActivity() {
                             ) { Text(if (isVoiceoverProducing) "GENERATING OFFLINE VOICE…" else "GENERATE OFFLINE VOICE-OVER") }
                             Spacer(Modifier.height(12.dp))
                             Button(enabled = !isProducing && !isVoiceoverProducing, onClick = {
-                                val savedToken = workflow.loadToken()
                                 if (topic.isBlank()) status = "Enter a video topic first."
                                 else if (script.isBlank()) status = "Paste your complete voice-over script first."
-                                else if (savedToken.isBlank()) status = "Save your one-time GitHub connection first."
                                 else {
                                     isProducing = true
-                                    status = "Starting complete video production…"
+                                    status = "Starting fully offline production…"
                                     Thread {
                                         try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken) { message ->
+                                            val pipeline = OfflineProductionPipeline(this@MainActivity)
+                                            val output = pipeline.create(topic.trim(), script.trim(), duration) { message ->
                                                 runOnUiThread { status = message }
                                             }
-                                            output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
+                                            saveStoryboardImageToGallery(topic.trim(), duration, output.storyboard)
                                             runOnUiThread {
-                                                savedPath = output.galleryVideoPath
-                                                status = "Finished MP4 saved to Gallery → Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips."
+                                                savedPath = output.galleryPath
+                                                status = "Fully local MP4 saved to Gallery → Movies → Ivy Clips."
                                                 isProducing = false
                                             }
                                         } catch (e: Exception) {
-                                            runOnUiThread { status = "Production stopped: " + e.message; isProducing = false }
+                                            runOnUiThread {
+                                                status = "Offline production stopped: " + e.message
+                                                isProducing = false
+                                            }
                                         }
                                     }.start()
                                 }
@@ -396,7 +398,7 @@ class MainActivity : ComponentActivity() {
                         "Blender 3D environments" to "Included in the video renderer",
                         "Synthetic voice-over and MP4" to "Generated and saved automatically",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
-                        "Offline MP4 renderer" to "Next implementation stage; current MP4 rendering still uses GitHub Actions"
+                        "Offline MP4 renderer" to "Next implementation stage; local H.264/AAC pipeline added; device validation still required"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)
