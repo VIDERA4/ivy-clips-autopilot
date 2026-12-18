@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import {fileURLToPath,pathToFileURL} from "node:url";
+import {fileURLToPath} from "node:url";
 import {spawnSync,execFileSync} from "node:child_process";
 import {createServer} from "node:http";
 import {chromium} from "playwright";
@@ -15,7 +15,7 @@ const voice=args.voice||"en-gb",speed=String(args.speed||155);
 const storyboard=JSON.parse(fs.readFileSync(storyboardPath,"utf8"));
 if(!Array.isArray(storyboard.scenes)||!storyboard.scenes.length)throw new Error("Storyboard has no scenes.");
 const work=fs.mkdtempSync(path.join(os.tmpdir(),"ivy-threejs-"));
-let staticServer;
+let staticServer,browser;
 const framesDir=path.join(work,"frames");fs.mkdirSync(framesDir);
 const wavs=[],voiceDurations=[];
 function run(cmd,argv){const r=spawnSync(cmd,argv,{encoding:"utf8"});if(r.status!==0)throw new Error(`${cmd} failed: ${r.stderr||r.stdout}`);return r.stdout.trim();}
@@ -31,21 +31,36 @@ try{
  fs.writeFileSync(durationsJson,JSON.stringify(voiceDurations));
  run("python",[path.join(here,"timing.py"),"--storyboard",storyboardPath,"--voice-durations-json",durationsJson,"--output",timingPath,"--fps",String(fps)]);
  const timing=JSON.parse(fs.readFileSync(timingPath,"utf8"));
+ const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".css":"text/css; charset=utf-8",".wasm":"application/wasm"};
  staticServer=createServer((req,res)=>{
-  const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
-  const target=path.resolve(here,"."+pathname);
-  if(!target.startsWith(here)){res.writeHead(403);res.end("Forbidden");return;}
-  const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json"};
-  fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);res.end("Not found");return;}res.writeHead(200,{"Content-Type":types[path.extname(target)]||"application/octet-stream","Access-Control-Allow-Origin":"*"});res.end(data);});
+  if(req.method!=="GET"&&req.method!=="HEAD"){res.writeHead(405,{"Allow":"GET, HEAD"});res.end();return;}
+  let pathname;
+  try{pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);}catch{res.writeHead(400);res.end("Bad request");return;}
+  const target=path.resolve(here,"."+pathname),relative=path.relative(here,target);
+  if(relative.startsWith("..")||path.isAbsolute(relative)){res.writeHead(403);res.end("Forbidden");return;}
+  fs.readFile(target,(err,data)=>{
+   if(err){res.writeHead(err.code==="ENOENT"?404:500,{"Content-Type":"text/plain; charset=utf-8"});res.end(err.code==="ENOENT"?"Not found":"Unable to read renderer asset");return;}
+   res.writeHead(200,{"Content-Type":mime[path.extname(target)]||"application/octet-stream","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
+   if(req.method==="HEAD")res.end();else res.end(data);
+  });
  });
- await new Promise(resolve=>staticServer.listen(0,"127.0.0.1",resolve));
- const port=staticServer.address().port;
- const browser=await chromium.launch({headless:true,args:["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+ await new Promise((resolve,reject)=>{staticServer.once("error",reject);staticServer.listen(0,"127.0.0.1",resolve);});
+ const port=staticServer.address().port,baseUrl=`http://127.0.0.1:${port}`;
+ for(const asset of ["/renderer.html","/renderer.js","/scene.js","/motion.js","/node_modules/three/build/three.module.js"]){
+  const response=await fetch(baseUrl+asset);
+  if(!response.ok)throw new Error(`Renderer asset failed to load (${response.status}): ${asset}`);
+ }
+ browser=await chromium.launch({headless:true,args:["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
  const page=await browser.newPage({viewport:{width:432,height:768},deviceScaleFactor:1});
- page.on("pageerror",error=>console.error("Renderer page error:",error.message));
- page.on("console",message=>{if(message.type()==="error")console.error("Renderer console:",message.text());});
- await page.goto(`http://127.0.0.1:${port}/renderer.html`);
- await page.waitForFunction(()=>window.__IVY_READY__===true,{timeout:30000});
+ const browserErrors=[];
+ page.on("pageerror",error=>browserErrors.push(error.message));
+ page.on("requestfailed",request=>browserErrors.push(`Request failed: ${request.url()} — ${request.failure()?.errorText||"unknown error"}`));
+ page.on("response",response=>{if(response.status()>=400&&/\\.(?:m?js)(?:[?#]|$)/i.test(response.url()))browserErrors.push(`Module request returned ${response.status()}: ${response.url()}`);});
+ await page.goto(`${baseUrl}/renderer.html`,{waitUntil:"load"});
+ await page.waitForFunction(()=>window.__IVY_READY__===true||Boolean(window.__IVY_ERROR__),null,{timeout:30000});
+ const startupError=await page.evaluate(()=>window.__IVY_ERROR__);
+ if(startupError)throw new Error(`Three.js renderer failed to initialize: ${startupError}`);
+ if(browserErrors.length)throw new Error(`Browser startup errors:\n${browserErrors.join("\n")}`);
  const framePaths=[],previewPaths=[];let globalFrame=0;
  for(let i=0;i<storyboard.scenes.length;i++){
   const row=timing.scenes[i],scene=storyboard.scenes[i],count=Math.max(1,Math.ceil(row.duration_seconds*fps));
@@ -61,7 +76,8 @@ try{
    globalFrame++;
   }
  }
- await browser.close();
+ if(browserErrors.length)throw new Error(`Browser errors during render:\n${browserErrors.join("\n")}`);
+ await browser.close();browser=null;
  const audioParts=[];
  for(let i=0;i<wavs.length;i++){
   const part=path.join(work,`audio_${String(i).padStart(3,"0")}.wav`),seconds=timing.scenes[i].duration_seconds;
@@ -84,4 +100,8 @@ try{
  const qaOut=path.join(outDir,base+"-qa.json");
  run("python",[path.join(here,"qa.py"),"--video",output,"--storyboard",storyboardPath,"--timing",timingPath,"--frames-json",framesJson,"--output",qaOut]);
  console.log(JSON.stringify({output,contact_sheet:sheet,timing:timingOut,qa:qaOut,frames:framePaths.length,preview_frames:previewPaths.length,duration_seconds:timing.total_seconds},null,2));
-}finally{if(staticServer)await new Promise(resolve=>staticServer.close(resolve));fs.rmSync(work,{recursive:true,force:true});}
+}finally{
+ if(browser)await browser.close().catch(()=>{});
+ if(staticServer)await new Promise(resolve=>staticServer.close(resolve));
+ fs.rmSync(work,{recursive:true,force:true});
+}
