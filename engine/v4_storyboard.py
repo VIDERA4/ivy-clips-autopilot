@@ -44,7 +44,7 @@ def build(topic,script,seconds,style_profile="ivy_reference",lead_character="ivy
 
 def main():
  p=argparse.ArgumentParser(); p.add_argument("--topic",required=True); p.add_argument("--script-file",required=True)
- p.add_argument("--duration",type=int,choices=COUNT,default=60); p.add_argument("--style-profile",default="ivy_reference"); p.add_argument("--lead-character",choices=["ivy","aloysius","companion","historian"],default="ivy"); p.add_argument("--camera-preset",choices=["cinematic","action","dramatic","steady"],default="cinematic")
+ p.add_argument("--duration",type=int,choices=COUNT,default=60); p.add_argument("--style-profile",default="ivy_reference"); p.add_argument("--lead-character",default="ivy",help="Character ID or named lead (e.g. CHAR_001 through CHAR_100, ivy, aloysius)"); p.add_argument("--camera-preset",choices=["cinematic","action","dramatic","steady"],default="cinematic")
  p.add_argument("--output",default="dist/storyboard-v4.json"); a=p.parse_args()
  data=build(a.topic,Path(a.script_file).read_text(encoding="utf-8"),a.duration,a.style_profile,a.lead_character,a.camera_preset)
  Path(a.output).parent.mkdir(parents=True,exist_ok=True); Path(a.output).write_text(json.dumps(data,indent=2),encoding="utf-8")
