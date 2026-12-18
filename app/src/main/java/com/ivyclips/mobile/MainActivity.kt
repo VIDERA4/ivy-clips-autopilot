@@ -1,0 +1,165 @@
+package com.ivyclips.mobile
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+private val Ink = Color(0xFF10131B)
+private val Panel = Color(0xFF1B2130)
+private val Lime = Color(0xFFB7F36B)
+private val Muted = Color(0xFF9AA5B8)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { IvyClipsApp() }
+    }
+
+    private fun buildOfflineStoryboard(topic: String, seconds: Int): File {
+        val count = seconds / 7
+        val scenes = JSONArray()
+        val beats = listOf(
+            "THE HOOK" to "Open with a surprising question about %s.",
+            "THE BEGINNING" to "Introduce the background and explain where the story started.",
+            "THE CONTEXT" to "Give the audience the key facts they need to understand the subject.",
+            "THE TURNING POINT" to "Reveal the important change that moved the story forward.",
+            "WHY IT MATTERS" to "Explain why this development matters today.",
+            "THE BIG REVEAL" to "Connect the details and reveal the central takeaway.",
+            "THE LESSON" to "Leave viewers with one memorable idea.",
+            "THE END" to "Close with a concise conclusion and invite viewers to follow Ivy Clips."
+        )
+        for (i in 0 until count) {
+            val beat = beats[i % beats.size]
+            scenes.put(JSONObject()
+                .put("duration", seconds.toDouble() / count)
+                .put("heading", beat.first)
+                .put("caption", beat.second.replace("%s", topic))
+                .put("narration", beat.second.replace("%s", topic))
+                .put("environment", listOf("studio","city","office","warehouse","street","home")[i % 6])
+                .put("action", listOf("talk","walk","think","point","explain","celebrate")[i % 6])
+                .put("camera", listOf("push_in","pan_left","static","pan_right","pull_out")[i % 5])
+                .put("character", if (i % 3 == 0) "ivy" else "companion")
+                .put("transition", "crossfade"))
+        }
+        val result = JSONObject().put("title", topic).put("duration_target", seconds)
+            .put("generation_mode", "offline-template").put("scenes", scenes)
+        val out = File(getExternalFilesDir(null), "ivy-storyboard.json")
+        out.writeText(result.toString(2))
+        return out
+    }
+
+    @Composable
+    private fun IvyClipsApp() {
+        var topic by remember { mutableStateOf("") }
+        var duration by remember { mutableIntStateOf(60) }
+        var status by remember { mutableStateOf("Ready to create offline") }
+        var savedPath by remember { mutableStateOf("") }
+        MaterialTheme(colorScheme = darkColorScheme(
+            primary = Lime, background = Ink, surface = Panel,
+            onPrimary = Ink, onBackground = Color.White, onSurface = Color.White
+        )) {
+            Surface(Modifier.fillMaxSize(), color = Ink) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(42.dp).background(Lime, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                            Text("IV", color = Ink, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
+                            Text("MOBILE STUDIO  •  OFFLINE FIRST", color = Muted, fontSize = 10.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(30.dp))
+                    Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(9.dp))
+                    Text("Create a storyboard without GitHub, cloud rendering or an internet connection.", color = Muted, fontSize = 14.sp)
+                    Spacer(Modifier.height(25.dp))
+                    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
+                        Column(Modifier.padding(18.dp)) {
+                            Text("VIDEO TOPIC", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedTextField(value = topic, onValueChange = { topic = it }, modifier = Modifier.fillMaxWidth(),
+                                placeholder = { Text("e.g. The rise of artificial intelligence") },
+                                minLines = 2, shape = RoundedCornerShape(14.dp),
+                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
+                            Spacer(Modifier.height(18.dp))
+                            Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(60,75,90).forEach { n ->
+                                    FilterChip(selected = duration == n, onClick = { duration = n }, label = { Text("$n sec") })
+                                }
+                            }
+                            Spacer(Modifier.height(20.dp))
+                            Button(onClick = {
+                                if (topic.isBlank()) status = "Enter a topic first."
+                                else try {
+                                    val file = buildOfflineStoryboard(topic.trim(), duration)
+                                    savedPath = file.absolutePath
+                                    status = "Storyboard saved on this phone."
+                                } catch (e: Exception) { status = "Could not save storyboard: ${e.message}" }
+                            }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(15.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)) {
+                                Text("CREATE OFFLINE STORYBOARD", fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(8.dp).background(Lime, RoundedCornerShape(50)))
+                                Spacer(Modifier.width(8.dp))
+                                Text("LOCAL MODE", color = Lime, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text(status, fontWeight = FontWeight.SemiBold)
+                            if (savedPath.isNotBlank()) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(savedPath, color = Muted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(22.dp))
+                    Text("PRODUCTION MODULES", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Spacer(Modifier.height(10.dp))
+                    listOf(
+                        "Offline storyboard planner" to "Available in this first mobile build",
+                        "2D character animation" to "Next engine module",
+                        "3D scene backgrounds" to "Optimized mobile asset pipeline planned",
+                        "Offline voice and MP4 export" to "Next rendering milestone",
+                        "YouTube upload" to "Not included; requires internet"
+                    ).forEach { item ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("✦", color = Lime, fontSize = 18.sp)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(item.first, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                Text(item.second, color = Muted, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                    Text("Ivy Clips Mobile • Alpha 1 • Designed for local-first creation", color = Muted, fontSize = 10.sp)
+                }
+            }
+        }
+    }
+}
