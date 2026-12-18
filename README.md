@@ -104,3 +104,20 @@ This feature must be merged into `main` before the app can dispatch the workflow
 
 ## YouTube publishing
 Not included by design. Uploading, OAuth permissions and channel integration will be developed separately after the video-generation pipeline is tested.
+
+
+## Offline mobile progress (December 2026)
+
+Implemented in the Android app:
+- Script-driven local storyboard JSON and PNG export to Pictures/Ivy Clips.
+- Scene narration is partitioned by word ranges so scene generation does not duplicate sentence fragments merely to fill the selected scene count.
+- Optional local voice-over generation through Android TextToSpeech. The app selects an installed English (UK) voice only when Android marks it as not requiring a network connection; otherwise it stops with an installation message.
+- Generated voice-over WAV files are exported to Music/Ivy Clips.
+
+Still not implemented:
+- Native Android MP4 rendering and muxing.
+- Local animated character/environment renderer.
+- Combining offline narration with the encoded video.
+- End-to-end airplane-mode validation on a physical Android phone.
+
+The existing complete-video button remains the cloud GitHub Actions workflow and requires internet access. The offline storyboard and offline voice-over are separate local features; they do not yet produce a finished MP4.
