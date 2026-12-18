@@ -1,0 +1,89 @@
+name: Ivy Clips V4 - Reference-Driven Renderer
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Video topic
+        required: true
+        type: string
+      script:
+        description: Exact narration script
+        required: true
+        type: string
+      duration:
+        description: Target duration
+        required: true
+        default: "60"
+        type: choice
+        options: ["60","75","90"]
+      style_profile:
+        description: Visual style profile
+        required: true
+        default: ivy_reference
+        type: choice
+        options: [ivy_reference,classic_ivy]
+      voice:
+        description: Offline narration voice
+        required: true
+        default: en-gb
+        type: choice
+        options: [en-gb,en-us]
+      speed:
+        description: Narration speed
+        required: true
+        default: "155"
+        type: choice
+        options: ["140","155","170"]
+permissions:
+  contents: read
+jobs:
+  render-v4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install -r requirements.txt
+      - name: Validate V4 sources and tests
+        run: |
+          python -m compileall -q engine tests
+          python -m unittest tests.test_v4_storyboard
+          python -m json.tool data/v4_characters.json >/dev/null
+          python -m json.tool data/v4_scene_templates.json >/dev/null
+          python -m json.tool data/v4_style_profiles.json >/dev/null
+      - name: Create V4 storyboard
+        env:
+          TOPIC: ${{ inputs.topic }}
+          SCRIPT: ${{ inputs.script }}
+          DURATION: ${{ inputs.duration }}
+          STYLE_PROFILE: ${{ inputs.style_profile }}
+        run: |
+          mkdir -p dist
+          printf "%s" "$SCRIPT" > dist/voiceover-script.txt
+          python -m engine.v4_storyboard --topic "$TOPIC" --script-file dist/voiceover-script.txt --duration "$DURATION" --style-profile "$STYLE_PROFILE" --output dist/storyboard-v4.json
+      - name: Render reference-driven V4 MP4
+        env:
+          DURATION: ${{ inputs.duration }}
+          VOICE: ${{ inputs.voice }}
+          SPEED: ${{ inputs.speed }}
+        run: |
+          python -m engine.v4_renderer --storyboard dist/storyboard-v4.json --output dist/ivy-clips-v4.mp4 --target-duration "$DURATION" --voice "$VOICE" --speed "$SPEED"
+      - name: Verify MP4
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 dist/ivy-clips-v4.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 dist/ivy-clips-v4.mp4
+          test -s dist/ivy-clips-v4.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivy-clips-v4-video-and-storyboard
+          path: |
+            dist/ivy-clips-v4.mp4
+            dist/storyboard-v4.json
+            dist/voiceover-script.txt
+          retention-days: 7
