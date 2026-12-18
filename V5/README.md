@@ -41,3 +41,15 @@ Implementation changes are staged on `ivy-clips-v5/development`:
 - The Three.js CI workflow now includes the V5 development branch and supports manual dispatch.
 
 **Status:** implementation committed; automated browser smoke-render validation is still pending. Do not mark Milestone 1 complete until the V5 workflow has run successfully and its smoke-render artifact has been checked.
+
+
+## Milestone 2 progress — Rendering engine upgrade
+
+The V5 Three.js scene renderer now has an upgraded visual foundation:
+- Toon-shaded character meshes with dark silhouette shells and more expressive face details.
+- Articulated shoulder and hip pivots for walk/run cycles, talk, point, wave, think, celebrate and reaction gestures.
+- More layered environment geometry, including depth planes, skyline/ridge silhouettes, trees, foreground framing and scene props.
+- Camera framing presets for establishing, wide, full-body, medium, close-up and insert shots, with directional movement.
+- Stable character colour selection derived from character IDs to reduce appearance changes when scene ordering changes.
+
+**Status:** code is committed on the V5 development branch. The Three.js CI and smoke-render checks are running; this milestone is not complete until the browser render, visual contact sheet and QA report have been inspected. V4 and main remain unchanged.
