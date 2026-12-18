@@ -1,29 +1,49 @@
-name: Render Ivy Clips Short
+name: Ivy Clips 3.0 - Generate and Render
 on:
   workflow_dispatch:
     inputs:
-      storyboard:
-        description: Path to storyboard JSON
+      topic:
+        description: Video topic or story idea
         required: true
-        default: examples/storyboard.json
-      voice:
-        description: Free offline TTS voice
+        default: "The rise of artificial intelligence"
+        type: string
+      duration:
+        description: Target video length
+        required: true
+        default: "60"
         type: choice
+        options:
+          - "60"
+          - "75"
+          - "90"
+      use_ai:
+        description: Use Gemini AI if GEMINI_API_KEY secret is configured
+        required: true
+        default: false
+        type: boolean
+      voice:
+        description: Offline narration voice
         required: true
         default: en-gb
+        type: choice
         options:
           - en-gb
           - en-us
       speed:
-        description: TTS speaking speed (words per minute)
+        description: Narration speed (words per minute)
         required: true
         default: "155"
+        type: choice
+        options:
+          - "140"
+          - "155"
+          - "170"
 permissions:
   contents: read
 jobs:
-  render:
+  generate-and-render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,24 +52,42 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install FFmpeg and free offline text-to-speech
+      - name: Install FFmpeg and offline narration
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng
       - name: Install Python dependencies
         run: python -m pip install -r requirements.txt
-      - name: Render animated video with narration
+      - name: Generate storyboard from topic
         shell: bash
         env:
-          STORYBOARD: ${{ inputs.storyboard }}
-          TTS_VOICE: ${{ inputs.voice }}
-          TTS_SPEED: ${{ inputs.speed }}
+          TOPIC: ${{ inputs.topic }}
+          DURATION: ${{ inputs.duration }}
+          USE_AI: ${{ inputs.use_ai }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python -m engine.render --storyboard "$STORYBOARD" --output dist/ivy-clips.mp4 --voice "$TTS_VOICE" --speed "$TTS_SPEED"
-      - name: Upload MP4 artifact
+          args=(--topic "$TOPIC" --duration "$DURATION" --output dist/storyboard.json)
+          if [[ "$USE_AI" == "true" ]]; then args+=(--ai); fi
+          python -m engine.storyboard "${args[@]}"
+      - name: Render 60-90 second hybrid video
+        shell: bash
+        env:
+          DURATION: ${{ inputs.duration }}
+          VOICE: ${{ inputs.voice }}
+          SPEED: ${{ inputs.speed }}
+        run: |
+          python -m engine.render \
+            --storyboard dist/storyboard.json \
+            --output dist/ivy-clips.mp4 \
+            --target-duration "$DURATION" \
+            --voice "$VOICE" \
+            --speed "$SPEED"
+      - name: Upload video and editable storyboard
         uses: actions/upload-artifact@v4
         with:
-          name: ivy-clips-video
-          path: dist/ivy-clips.mp4
+          name: ivy-clips-3-video-and-storyboard
+          path: |
+            dist/ivy-clips.mp4
+            dist/storyboard.json
           if-no-files-found: error
           retention-days: 7
