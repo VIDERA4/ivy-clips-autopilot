@@ -37,7 +37,7 @@ private val Panel = Color(0xFF1B2130)
 private val Lime = Color(0xFFB7F36B)
 private val Muted = Color(0xFF9AA5B8)
 
-class MainActivity : ComponentActivity() {
+// Offline renderer status updates are streamed from the local production pipeline.\nclass MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { IvyClipsApp() }
