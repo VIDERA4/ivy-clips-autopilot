@@ -336,10 +336,15 @@ class MainActivity : ComponentActivity() {
                                             val output = pipeline.create(topic.trim(), script.trim(), duration) { message ->
                                                 runOnUiThread { status = message }
                                             }
-                                            saveStoryboardImageToGallery(topic.trim(), duration, output.storyboard)
+                                            val storyboardMessage = try {
+                                                saveStoryboardImageToGallery(topic.trim(), duration, output.storyboard)
+                                                " Storyboard PNG also saved to Pictures → Ivy Clips."
+                                            } catch (storyboardError: Exception) {
+                                                " Storyboard PNG export needs attention: " + storyboardError.message
+                                            }
                                             runOnUiThread {
                                                 savedPath = output.galleryPath
-                                                status = "Fully local MP4 saved to Gallery → Movies → Ivy Clips."
+                                                status = "Fully local MP4 saved to Gallery → Movies → Ivy Clips." + storyboardMessage
                                                 isProducing = false
                                             }
                                         } catch (e: Exception) {
