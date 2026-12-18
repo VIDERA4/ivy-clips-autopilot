@@ -178,7 +178,7 @@ def camera_frame(im, scene, p, style):
  move=scene.get("camera",style.get("camera_default","static"))
  if move not in MOVES: move="static"
  e=ease(p,scene.get("camera_easing","smoother"))
- zoom={"push_in":1+.13*e,"slow_dolly":1+.10*e,"pull_out":1.12-.12*e,"orbit_left":1+.07*e,"orbit_right":1+.07*e}.get(move,1)
+ zoom={"push_in":1+.13*e,"slow_dolly":1+.10*e,"pull_out":1.12-.12*e,"orbit_left":1+.07*e,"orbit_right":1+.07*e,"pan_left":1.06,"pan_right":1.06,"tracking_left":1.05,"tracking_right":1.05,"tilt_up":1.05,"tilt_down":1.05}.get(move,1)
  dx={"pan_left":-38*e,"pan_right":38*e,"tracking_left":-24*e,"tracking_right":24*e,"orbit_left":-22*math.sin(e*math.pi),"orbit_right":22*math.sin(e*math.pi)}.get(move,0)
  dy={"tilt_up":-24*e,"tilt_down":24*e}.get(move,0)
  nw,nh=int(W*zoom),int(H*zoom)
@@ -277,7 +277,7 @@ def main():
   frames=tmp/"frames"; frames.mkdir(); g=0
   for i,(scene,n,sd) in enumerate(zip(scenes,frame_counts,speech)):
    for j in range(n):
-    make_frame(scene,i,len(scenes),j,g,total_frames,j/FPS,sd,style,chars,templates,palette,frames/f"frame_{g:06d}.jpg"); g+=1
+    make_frame(scene,i,len(scenes),j,total_frames,j/FPS,sd,style,chars,templates,palette,frames/f"frame_{g:06d}.jpg"); g+=1
   silent=tmp/"video.mp4"
   subprocess.run(["ffmpeg","-loglevel","error","-y","-framerate",str(FPS),"-i",str(frames/"frame_%06d.jpg"),"-vf","scale=1080:1920:flags=lanczos,format=yuv420p","-c:v","libx264","-preset","veryfast","-crf","21",str(silent)],check=True)
   subprocess.run(["ffmpeg","-loglevel","error","-y","-i",str(silent),"-i",str(audio),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",str(out)],check=True)
