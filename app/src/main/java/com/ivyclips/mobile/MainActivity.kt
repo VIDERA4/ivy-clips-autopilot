@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -227,6 +228,11 @@ class MainActivity : ComponentActivity() {
         var duration by remember { mutableIntStateOf(60) }
         var status by remember { mutableStateOf("Ready to create offline") }
         var savedPath by remember { mutableStateOf("") }
+        DisposableEffect(isProducing) {
+            if (isProducing) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        }
         MaterialTheme(colorScheme = darkColorScheme(
             primary = Lime, background = Ink, surface = Panel,
             onPrimary = Ink, onBackground = Color.White, onSurface = Color.White
