@@ -10,8 +10,8 @@ android {
         applicationId = "com.ivyclips.mobile.v5"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "5.0.0-alpha1"
+        versionCode = 6
+        versionName = "5.0.0-alpha2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
