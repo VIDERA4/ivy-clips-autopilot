@@ -323,10 +323,14 @@ class MainActivity : ComponentActivity() {
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
                             Text("One-time setup: grant Actions read/write and Contents read/write (needed to upload your reference image). The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
                             OutlinedButton(onClick = {
-                                if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
-                                    try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
-                                    catch (e: Exception) { status = "Could not save token: " + e.message }
-                                } else status = "Paste a valid GitHub token first."
+                                val cleanToken = githubToken.trim()
+                                if (cleanToken.startsWith("github_pat_") || cleanToken.startsWith("ghp_")) {
+                                    try {
+                                        workflow.saveToken(cleanToken)
+                                        githubToken = cleanToken
+                                        status = if (workflow.loadToken() == cleanToken) "GitHub connection saved securely." else "Token save could not be verified. Please try again."
+                                    } catch (e: Exception) { status = "Could not save token: " + (e.message ?: "secure storage error") }
+                                } else status = "Paste a valid GitHub fine-grained token (starts with github_pat_) first."
                             }, modifier = Modifier.fillMaxWidth()) { Text("SAVE GITHUB CONNECTION") }
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
