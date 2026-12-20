@@ -2,7 +2,6 @@ package com.ivyclips.mobile
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
@@ -10,7 +9,6 @@ import android.media.MediaMuxer
 import android.view.Surface
 import org.json.JSONObject
 import java.io.File
-import java.nio.ByteBuffer
 
 /**
  * First local-rendering milestone: turns the existing offline storyboard into
@@ -59,11 +57,15 @@ class OfflineVideoRenderer {
             muxer = activeMuxer
             encoder.start()
 
-            val totalFrames = scenes.length() * FPS * 3
+            val sceneFrameCounts = (0 until scenes.length()).map { index ->
+                val seconds = scenes.getJSONObject(index).optDouble("duration", 3.0).coerceAtLeast(0.5)
+                (seconds * FPS).toInt().coerceAtLeast(1)
+            }
+            val totalFrames = sceneFrameCounts.sum()
             var frameNumber = 0
             for (sceneIndex in 0 until scenes.length()) {
                 val scene = scenes.getJSONObject(sceneIndex)
-                val framesInScene = FPS * 3
+                val framesInScene = sceneFrameCounts[sceneIndex]
                 for (frame in 0 until framesInScene) {
                     val canvas = inputSurface.lockCanvas(null)
                     try {
