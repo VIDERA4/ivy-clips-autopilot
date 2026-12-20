@@ -44,6 +44,34 @@ class MainActivity : ComponentActivity() {
         setContent { IvyClipsApp() }
     }
 
+
+    private fun saveVideoToGallery(videoFile: File): String {
+        val name = "Ivy_Clips_Offline_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4"
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, name)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Ivy Clips")
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+        }
+        val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("Gallery could not create the offline video entry.")
+        try {
+            contentResolver.openOutputStream(uri)?.use { output ->
+                videoFile.inputStream().use { it.copyTo(output) }
+            } ?: throw IllegalStateException("Could not open the Gallery video stream.")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val ready = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+                contentResolver.update(uri, ready, null, null)
+            }
+        } catch (error: Exception) {
+            contentResolver.delete(uri, null, null)
+            throw error
+        }
+        return "Movies/Ivy Clips/$name"
+    }
+
     private fun buildOfflineStoryboard(topic: String, script: String, seconds: Int): File {
         // Split by words, not sentences: short scripts must never be duplicated just
         // to fill the scene count, and long sentences must not disappear.
@@ -303,6 +331,36 @@ class MainActivity : ComponentActivity() {
                             ) { Text("CREATE OFFLINE STORYBOARD") }
                             Spacer(Modifier.height(10.dp))
                             OutlinedButton(
+                                enabled = !isProducing && !isVoiceoverProducing && topic.isNotBlank() && script.isNotBlank(),
+                                onClick = {
+                                    isProducing = true
+                                    status = "Preparing your offline storyboard…"
+                                    Thread {
+                                        try {
+                                            val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration)
+                                            val video = OfflineVideoRenderer().render(
+                                                storyboard,
+                                                File(cacheDir, "ivy-clips-offline-preview.mp4")
+                                            ) { message -> runOnUiThread { status = message } }
+                                            val path = saveVideoToGallery(video)
+                                            val imagePath = saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
+                                            runOnUiThread {
+                                                savedPath = path
+                                                status = "Offline silent preview saved to Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips. Voice-over muxing is still being developed."
+                                                isProducing = false
+                                            }
+                                        } catch (e: Exception) {
+                                            runOnUiThread {
+                                                status = "Offline preview failed: " + e.message
+                                                isProducing = false
+                                            }
+                                        }
+                                    }.start()
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                            ) { Text("CREATE OFFLINE VIDEO PREVIEW (NO INTERNET)") }
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
                                 onClick = {
                                     try {
                                         startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
@@ -396,7 +454,7 @@ class MainActivity : ComponentActivity() {
                         "Blender 3D environments" to "Included in the video renderer",
                         "Synthetic voice-over and MP4" to "Generated and saved automatically",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
-                        "Offline MP4 renderer" to "Next implementation stage; current MP4 rendering still uses GitHub Actions"
+                        "Offline MP4 preview renderer" to "Creates a silent local H.264 preview without GitHub or internet"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)
