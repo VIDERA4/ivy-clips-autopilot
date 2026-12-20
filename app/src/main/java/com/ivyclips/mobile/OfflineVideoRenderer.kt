@@ -73,10 +73,10 @@ class OfflineVideoRenderer {
                     } finally {
                         inputSurface.unlockCanvasAndPost(canvas)
                     }
-                    drain(encoder, info, activeMuxer, { started, track ->
+                    drain(encoder, info, activeMuxer, { muxerStarted to trackIndex }) { started, track ->
                         muxerStarted = started
                         if (track >= 0) trackIndex = track
-                    }, false)
+                    }
                     frameNumber++
                     if (frameNumber % FPS == 0) status("Rendering offline scenes: ${frameNumber / FPS}s / ${totalFrames / FPS}s")
                 }
@@ -127,26 +127,29 @@ class OfflineVideoRenderer {
         encoder: MediaCodec,
         info: MediaCodec.BufferInfo,
         muxer: MediaMuxer,
-        onMuxer: (Boolean, Int) -> Unit,
-        endOfStream: Boolean
+        muxerState: () -> Pair<Boolean, Int>,
+        onMuxer: (Boolean, Int) -> Unit
     ) {
         var keepDraining = true
         while (keepDraining) {
             when (val index = encoder.dequeueOutputBuffer(info, TIMEOUT_US)) {
                 MediaCodec.INFO_TRY_AGAIN_LATER -> keepDraining = false
                 MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                    val track = muxer.addTrack(encoder.outputFormat)
-                    muxer.start()
-                    onMuxer(true, track)
+                    val (started, _) = muxerState()
+                    if (!started) {
+                        val track = muxer.addTrack(encoder.outputFormat)
+                        muxer.start()
+                        onMuxer(true, track)
+                    }
                 }
                 else -> if (index >= 0) {
                     val buffer = encoder.getOutputBuffer(index)
-                    if (buffer != null && info.size > 0) {
+                    val (started, track) = muxerState()
+                    if (buffer != null && info.size > 0 && started && track >= 0 &&
+                        (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
                         buffer.position(info.offset)
                         buffer.limit(info.offset + info.size)
-                        // A frame cannot be written until the muxer has its format.
-                        // The first format event is normally emitted before the first frame.
-                        muxer.writeSampleData(0, buffer, info)
+                        muxer.writeSampleData(track, buffer, info)
                     }
                     encoder.releaseOutputBuffer(index, false)
                     if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) keepDraining = false
