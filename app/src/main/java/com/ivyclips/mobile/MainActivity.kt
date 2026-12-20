@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -250,8 +249,6 @@ class MainActivity : ComponentActivity() {
     private fun IvyClipsApp() {
         var topic by remember { mutableStateOf("") }
         var script by remember { mutableStateOf("") }
-        val workflow = remember { VideoWorkflow(this@MainActivity) }
-        var githubToken by remember { mutableStateOf(workflow.loadToken()) }
         var isProducing by remember { mutableStateOf(false) }
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
@@ -270,13 +267,13 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("IVY CLIPS", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("MOBILE STUDIO  •  OFFLINE STORYBOARD + CLOUD VIDEO", color = Muted, fontSize = 10.sp)
+                            Text("MOBILE STUDIO  •  LOCAL OFFLINE CREATION", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
                     Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
-                    Text("Paste your topic and narration. Ivy Clips creates the finished video and saves it to your Gallery.", color = Muted, fontSize = 14.sp)
+                    Text("Paste your topic and narration. Create a storyboard and a silent MP4 preview locally, without a GitHub token.", color = Muted, fontSize = 14.sp)
                     Spacer(Modifier.height(25.dp))
                     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
                         Column(Modifier.padding(18.dp)) {
@@ -294,19 +291,6 @@ class MainActivity : ComponentActivity() {
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
                             Spacer(Modifier.height(18.dp))
-                            Text("ONE-TIME GITHUB CONNECTION", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(value = githubToken, onValueChange = { githubToken = it }, modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read. The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
-                            OutlinedButton(onClick = {
-                                if (githubToken.startsWith("github_pat_") || githubToken.startsWith("ghp_")) {
-                                    try { workflow.saveToken(githubToken.trim()); status = "GitHub connection saved securely." }
-                                    catch (e: Exception) { status = "Could not save token: " + e.message }
-                                } else status = "Paste a valid GitHub token first."
-                            }, modifier = Modifier.fillMaxWidth()) { Text("SAVE GITHUB CONNECTION") }
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Spacer(Modifier.height(10.dp))
@@ -346,7 +330,7 @@ class MainActivity : ComponentActivity() {
                                             val imagePath = saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
                                             runOnUiThread {
                                                 savedPath = path
-                                                status = "Offline silent preview saved to Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips. Voice-over muxing is still being developed."
+                                                status = "Silent MP4 preview saved to Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips. The voice-over is a separate WAV file and is not yet merged into this MP4."
                                                 isProducing = false
                                             }
                                         } catch (e: Exception) {
@@ -358,7 +342,7 @@ class MainActivity : ComponentActivity() {
                                     }.start()
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp)
-                            ) { Text("CREATE OFFLINE VIDEO PREVIEW (NO INTERNET)") }
+                            ) { Text("CREATE OFFLINE VIDEO PREVIEW (SILENT)") }
                             Spacer(Modifier.height(10.dp))
                             OutlinedButton(
                                 onClick = {
@@ -398,34 +382,6 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().height(48.dp)
                             ) { Text(if (isVoiceoverProducing) "GENERATING OFFLINE VOICE…" else "GENERATE OFFLINE VOICE-OVER") }
                             Spacer(Modifier.height(12.dp))
-                            Button(enabled = !isProducing && !isVoiceoverProducing, onClick = {
-                                val savedToken = workflow.loadToken()
-                                if (topic.isBlank()) status = "Enter a video topic first."
-                                else if (script.isBlank()) status = "Paste your complete voice-over script first."
-                                else if (savedToken.isBlank()) status = "Save your one-time GitHub connection first."
-                                else {
-                                    isProducing = true
-                                    status = "Starting complete video production…"
-                                    Thread {
-                                        try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken) { message ->
-                                                runOnUiThread { status = message }
-                                            }
-                                            output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
-                                            runOnUiThread {
-                                                savedPath = output.galleryVideoPath
-                                                status = "Finished MP4 saved to Gallery → Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips."
-                                                isProducing = false
-                                            }
-                                        } catch (e: Exception) {
-                                            runOnUiThread { status = "Production stopped: " + e.message; isProducing = false }
-                                        }
-                                    }.start()
-                                }
-                            }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(15.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)) {
-                                Text(if (isProducing) "CREATING YOUR VIDEO…" else "CREATE COMPLETE VIDEO", fontWeight = FontWeight.ExtraBold)
-                            }
                         }
                     }
                     Spacer(Modifier.height(18.dp))
@@ -450,9 +406,9 @@ class MainActivity : ComponentActivity() {
                     listOf(
                         "Script-based offline storyboard" to "Your exact narration is split into timed scenes without internet",
                         "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
-                        "2D animated characters" to "Included in the video renderer",
-                        "Blender 3D environments" to "Included in the video renderer",
-                        "Synthetic voice-over and MP4" to "Generated and saved automatically",
+                        "Simple 2D stick figure" to "Basic animated figure in the local preview renderer",
+                        "Scene-style backgrounds" to "Flat illustrated backgrounds; not full 3D scenes",
+                        "Offline voice-over WAV" to "Saved separately; not yet merged into the MP4",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
                         "Offline MP4 preview renderer" to "Creates a silent local H.264 preview without GitHub or internet"
                     ).forEach { item ->
@@ -466,7 +422,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Spacer(Modifier.height(24.dp))
-                    Text("Ivy Clips Mobile • Alpha 1 • Designed for local-first creation", color = Muted, fontSize = 10.sp)
+                    Text("Ivy Clips Mobile • V5 offline preview build • Local-first creation", color = Muted, fontSize = 10.sp)
                 }
             }
         }
