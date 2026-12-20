@@ -55,7 +55,8 @@ class OfflineVideoRenderer {
         try {
             encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             inputSurface = encoder.createInputSurface()
-            muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            val activeMuxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxer = activeMuxer
             encoder.start()
 
             val totalFrames = scenes.length() * FPS * 3
@@ -70,7 +71,7 @@ class OfflineVideoRenderer {
                     } finally {
                         inputSurface.unlockCanvasAndPost(canvas)
                     }
-                    drain(encoder, info, muxer, { started, track ->
+                    drain(encoder, info, activeMuxer, { started, track ->
                         muxerStarted = started
                         if (track >= 0) trackIndex = track
                     }, false)
