@@ -160,40 +160,143 @@ class OfflineVideoRenderer {
 
     private fun drawScene(canvas: Canvas, title: String, scene: JSONObject, sceneIndex: Int, frame: Int, frames: Int) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val palette = intArrayOf(0xFF17243A.toInt(), 0xFF243044.toInt(), 0xFF263B3A.toInt(), 0xFF3A2D45.toInt())
-        canvas.drawColor(palette[sceneIndex % palette.size])
-        p.color = 0xFFB7F36B.toInt()
-        canvas.drawRect(0f, 0f, WIDTH.toFloat(), 18f, p)
-        p.color = 0xFF34445B.toInt()
-        canvas.drawRect(0f, 850f, WIDTH.toFloat(), HEIGHT.toFloat(), p)
+        val progress = frame.toFloat() / frames.coerceAtLeast(1)
+        val camera = scene.optString("camera", "static")
+        val cameraShift = when (camera) {
+            "pan_left" -> -24f * progress
+            "pan_right" -> 24f * progress
+            "push_in" -> 1f + 0.035f * progress
+            "pull_out" -> 1.035f - 0.035f * progress
+            else -> 1f
+        }
+        canvas.drawColor(0xFF111A2A.toInt())
+        canvas.save()
+        if (camera == "push_in" || camera == "pull_out") {
+            canvas.scale(cameraShift, cameraShift, WIDTH / 2f, 520f)
+        } else {
+            canvas.translate(cameraShift, 0f)
+        }
+        drawEnvironment(canvas, p, scene.optString("environment", "studio"), frame)
+        drawCharacter(canvas, p, scene.optString("action", "talk"), frame, sceneIndex)
+        canvas.restore()
 
-        val sway = kotlin.math.sin(frame * 0.12).toFloat() * 10f
-        val cx = WIDTH / 2f + sway
-        val cy = 660f
+        p.color = 0xFF10131B.toInt()
+        canvas.drawRect(0f, 0f, WIDTH.toFloat(), 150f, p)
         p.color = 0xFFB7F36B.toInt()
-        p.strokeWidth = 18f
-        p.strokeCap = Paint.Cap.ROUND
-        canvas.drawCircle(cx, cy - 180f, 54f, p)
-        canvas.drawLine(cx, cy - 125f, cx, cy + 60f, p)
-        canvas.drawLine(cx, cy - 55f, cx - 80f, cy + 5f, p)
-        canvas.drawLine(cx, cy - 55f, cx + 80f, cy + 5f, p)
-        canvas.drawLine(cx, cy + 60f, cx - 65f, cy + 180f, p)
-        canvas.drawLine(cx, cy + 60f, cx + 65f, cy + 180f, p)
-
-        p.strokeWidth = 2f
+        canvas.drawRect(0f, 0f, WIDTH.toFloat(), 12f, p)
         p.color = 0xFFFFFFFF.toInt()
         p.textSize = 34f
         p.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         canvas.drawText("IVY CLIPS", 48f, 92f, p)
         p.color = 0xFFB7F36B.toInt()
         p.textSize = 25f
-        canvas.drawText(scene.optString("heading", "THE STORY").take(42), 48f, 1040f, p)
+        canvas.drawText(scene.optString("heading", title.ifBlank { "THE STORY" }).take(42), 48f, 1040f, p)
         p.color = 0xFFFFFFFF.toInt()
-        p.textSize = 29f
+        p.textSize = 27f
         drawWrapped(canvas, scene.optString("caption", scene.optString("narration", "")), 48f, 1095f, 620f, p)
         p.color = 0xFFB7F36B.toInt()
         p.textSize = 20f
         canvas.drawText("SCENE ${sceneIndex + 1}", 48f, 1220f, p)
+    }
+
+    private fun drawEnvironment(canvas: Canvas, p: Paint, environment: String, frame: Int) {
+        val ground = 850f
+        when (environment.lowercase()) {
+            "city", "street" -> {
+                canvas.drawColor(0xFF17243A.toInt())
+                p.color = 0xFF263B58.toInt()
+                for (i in 0..6) {
+                    val left = i * 125f - 18f
+                    val top = 300f + (i % 3) * 75f
+                    canvas.drawRect(left, top, left + 105f, ground, p)
+                    p.color = 0xFFFFD58A.toInt()
+                    for (row in 0..4) for (col in 0..1) {
+                        val wx = left + 20f + col * 42f
+                        val wy = top + 30f + row * 82f
+                        canvas.drawRect(wx, wy, wx + 12f, wy + 24f, p)
+                    }
+                    p.color = 0xFF263B58.toInt()
+                }
+                p.color = 0xFF34445B.toInt()
+                canvas.drawRect(0f, ground, WIDTH.toFloat(), HEIGHT.toFloat(), p)
+                p.color = 0xFFB7F36B.toInt()
+                canvas.drawRect(0f, ground, WIDTH.toFloat(), ground + 7f, p)
+            }
+            "office", "warehouse" -> {
+                canvas.drawColor(0xFF243044.toInt())
+                p.color = 0xFF40536D.toInt()
+                canvas.drawRect(42f, 210f, 678f, ground, p)
+                p.color = 0xFF91B8D8.toInt()
+                for (i in 0..3) {
+                    val x = 75f + i * 155f
+                    canvas.drawRoundRect(x, 275f, x + 115f, 480f, 12f, 12f, p)
+                    p.color = 0xFF34445B.toInt()
+                    canvas.drawRect(x + 53f, 275f, x + 59f, 480f, p)
+                    p.color = 0xFF91B8D8.toInt()
+                }
+                p.color = 0xFF182333.toInt()
+                canvas.drawRect(0f, ground, WIDTH.toFloat(), HEIGHT.toFloat(), p)
+                p.color = 0xFFB7F36B.toInt()
+                canvas.drawRect(0f, ground, WIDTH.toFloat(), ground + 7f, p)
+            }
+            "home" -> {
+                canvas.drawColor(0xFF3A2D45.toInt())
+                p.color = 0xFF5B4565.toInt()
+                canvas.drawRect(0f, 220f, WIDTH.toFloat(), ground, p)
+                p.color = 0xFFFFD58A.toInt()
+                canvas.drawRoundRect(465f, 280f, 640f, 540f, 14f, 14f, p)
+                p.color = 0xFF536A7A.toInt()
+                canvas.drawRect(485f, 300f, 620f, 520f, p)
+                p.color = 0xFF273548.toInt()
+                canvas.drawRect(0f, ground, WIDTH.toFloat(), HEIGHT.toFloat(), p)
+                canvas.drawRoundRect(55f, 690f, 300f, 870f, 26f, 26f, p)
+            }
+            else -> {
+                canvas.drawColor(0xFF17243A.toInt())
+                p.color = 0xFF263B58.toInt()
+                canvas.drawCircle(565f, 330f, 105f, p)
+                p.color = 0xFF34445B.toInt()
+                canvas.drawRoundRect(65f, 330f, 655f, ground, 30f, 30f, p)
+                p.color = 0xFF40536D.toInt()
+                canvas.drawRoundRect(95f, 365f, 625f, 410f, 12f, 12f, p)
+                canvas.drawRect(0f, ground, WIDTH.toFloat(), HEIGHT.toFloat(), p)
+            }
+        }
+        p.color = 0x332FFFFFF
+        for (i in 0..9) {
+            val x = (i * 83f + frame * 0.7f) % WIDTH
+            canvas.drawCircle(x, 185f + (i % 4) * 45f, 3f + (i % 3), p)
+        }
+    }
+
+    private fun drawCharacter(canvas: Canvas, p: Paint, action: String, frame: Int, sceneIndex: Int) {
+        val phase = frame * 0.16f
+        val bob = kotlin.math.sin(phase).toFloat() * 7f
+        val walk = kotlin.math.sin(phase * 0.7f).toFloat() * 38f
+        val cx = WIDTH / 2f + kotlin.math.sin(phase * 0.35f).toFloat() * 15f
+        val cy = 650f + bob
+        val lime = 0xFFB7F36B.toInt()
+        p.color = if (sceneIndex % 3 == 1) 0xFF8ED7FF.toInt() else lime
+        p.strokeWidth = 19f
+        p.strokeCap = Paint.Cap.ROUND
+        p.style = Paint.Style.STROKE
+        canvas.drawCircle(cx, cy - 180f, 53f, p)
+        canvas.drawLine(cx, cy - 125f, cx, cy + 60f, p)
+        val leftArm = if (action == "point" || action == "present") -112f else -72f
+        val rightArm = when (action) {
+            "think" -> -115f
+            "point", "present" -> 118f
+            "walk" -> 58f + walk
+            else -> 72f + kotlin.math.sin(phase).toFloat() * 22f
+        }
+        val leftY = if (action == "think") -150f else -42f
+        val rightY = if (action == "point" || action == "present") -155f else -42f
+        canvas.drawLine(cx, cy - 55f, cx + leftArm, cy + leftY, p)
+        canvas.drawLine(cx, cy - 55f, cx + rightArm, cy + rightY, p)
+        val legSwing = if (action == "walk") walk else kotlin.math.sin(phase).toFloat() * 8f
+        canvas.drawLine(cx, cy + 60f, cx - 62f - legSwing, cy + 180f, p)
+        canvas.drawLine(cx, cy + 60f, cx + 62f + legSwing, cy + 180f, p)
+        p.style = Paint.Style.FILL
     }
 
     private fun drawWrapped(canvas: Canvas, text: String, x: Float, startY: Float, width: Float, paint: Paint) {
