@@ -262,7 +262,7 @@ class OfflineVideoRenderer {
                 canvas.drawRect(0f, ground, WIDTH.toFloat(), HEIGHT.toFloat(), p)
             }
         }
-        p.color = 0x332FFFFFF
+        p.color = 0x33FFFFFF.toInt()
         for (i in 0..9) {
             val x = (i * 83f + frame * 0.7f) % WIDTH
             canvas.drawCircle(x, 185f + (i % 4) * 45f, 3f + (i % 3), p)
