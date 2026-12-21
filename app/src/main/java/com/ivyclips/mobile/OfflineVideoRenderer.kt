@@ -11,11 +11,10 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * First local-rendering milestone: turns the existing offline storyboard into
- * a silent H.264 MP4 using Android's hardware/software MediaCodec encoder.
- *
- * Audio muxing is intentionally a separate next milestone; this renderer never
- * contacts GitHub or any network service.
+ * Renders storyboard scenes to H.264 locally. Frames are paced against a
+ * monotonic clock so the encoded video duration follows the storyboard target
+ * instead of depending on how quickly the device can draw each frame.
+ * This renderer never contacts GitHub or any network service.
  */
 class OfflineVideoRenderer {
     companion object {
@@ -62,6 +61,7 @@ class OfflineVideoRenderer {
                 (seconds * FPS).toInt().coerceAtLeast(1)
             }
             val totalFrames = sceneFrameCounts.sum()
+            val renderStartNanos = System.nanoTime()
             var frameNumber = 0
             for (sceneIndex in 0 until scenes.length()) {
                 val scene = scenes.getJSONObject(sceneIndex)
@@ -78,6 +78,20 @@ class OfflineVideoRenderer {
                         if (track >= 0) trackIndex = track
                     }
                     frameNumber++
+
+                    // Canvas-backed encoder surfaces timestamp frames when they are
+                    // posted. Pace posts at the declared frame rate so a fast device
+                    // cannot compress a 60–90 second storyboard into a few seconds.
+                    val frameDeadlineNanos = renderStartNanos +
+                        (frameNumber * 1_000_000_000L / FPS)
+                    var remainingNanos = frameDeadlineNanos - System.nanoTime()
+                    while (remainingNanos > 0L) {
+                        val sleepMillis = remainingNanos / 1_000_000L
+                        val sleepNanos = (remainingNanos % 1_000_000L).toInt()
+                        Thread.sleep(sleepMillis, sleepNanos)
+                        remainingNanos = frameDeadlineNanos - System.nanoTime()
+                    }
+
                     if (frameNumber % FPS == 0) status("Rendering offline scenes: ${frameNumber / FPS}s / ${totalFrames / FPS}s")
                 }
             }
@@ -109,7 +123,7 @@ class OfflineVideoRenderer {
             if (!outputFile.isFile || outputFile.length() < 1024L) {
                 throw IllegalStateException("The local MP4 encoder produced an empty video.")
             }
-            status("Offline silent video rendered. Audio muxing is the next milestone.")
+            status("Offline video track rendered with frame timing paced at ${FPS} FPS.")
             return outputFile
         } catch (error: Exception) {
             outputFile.delete()
