@@ -273,7 +273,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(30.dp))
                     Text("Your next story.\nMade on your phone.", fontSize = 31.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(9.dp))
-                    Text("Paste your topic and narration. Create a storyboard and a silent MP4 preview locally, without a GitHub token.", color = Muted, fontSize = 14.sp)
+                    Text("Paste your topic and narration. Build a storyboard, animate scenes, generate offline voice-over, and export a complete MP4 locally—without a GitHub token.", color = Muted, fontSize = 14.sp)
                     Spacer(Modifier.height(25.dp))
                     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
                         Column(Modifier.padding(18.dp)) {
@@ -330,7 +330,7 @@ class MainActivity : ComponentActivity() {
                                             val imagePath = saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
                                             runOnUiThread {
                                                 savedPath = path
-                                                status = "Silent MP4 preview saved to Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips. The voice-over is a separate WAV file and is not yet merged into this MP4."
+                                                status = "Silent MP4 preview saved to Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips. Use CREATE COMPLETE OFFLINE VIDEO (WITH VOICE) to export the narrated MP4."
                                                 isProducing = false
                                             }
                                         } catch (e: Exception) {
@@ -443,11 +443,12 @@ class MainActivity : ComponentActivity() {
                     listOf(
                         "Script-based offline storyboard" to "Your exact narration is split into timed scenes without internet",
                         "Storyboard saved to Gallery" to "Automatic PNG export after video rendering",
-                        "Simple 2D stick figure" to "Basic animated figure in the local preview renderer",
-                        "Scene-style backgrounds" to "Flat illustrated backgrounds; not full 3D scenes",
-                        "Offline voice-over WAV" to "Saved separately; not yet merged into the MP4",
+                        "Animated 2D characters" to "Walking, thinking, pointing and presenting poses with subtle movement",
+                        "Multiple illustrated environments" to "City, street, office, home, warehouse and studio scenes; not full 3D",
+                        "Camera-style movement" to "Simulated pans and zooms across the illustrated scenes",
+                        "AAC narration in complete MP4" to "Offline voice-over is encoded and muxed into the final MP4",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
-                        "Offline MP4 preview renderer" to "Creates a silent local H.264 preview without GitHub or internet"
+                        "Offline MP4 renderer" to "Creates a local H.264 video track; complete export adds AAC narration without internet"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)
