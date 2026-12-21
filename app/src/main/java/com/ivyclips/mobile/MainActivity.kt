@@ -345,6 +345,43 @@ class MainActivity : ComponentActivity() {
                             ) { Text("CREATE OFFLINE VIDEO PREVIEW (SILENT)") }
                             Spacer(Modifier.height(10.dp))
                             OutlinedButton(
+                                enabled = !isProducing && !isVoiceoverProducing && topic.isNotBlank() && script.isNotBlank(),
+                                onClick = {
+                                    isProducing = true
+                                    status = "Creating your complete offline video…"
+                                    Thread {
+                                        try {
+                                            val storyboard = buildOfflineStoryboard(topic.trim(), script.trim(), duration)
+                                            val silentVideo = OfflineVideoRenderer().render(
+                                                storyboard,
+                                                File(cacheDir, "ivy-clips-video-track.mp4")
+                                            ) { message -> runOnUiThread { status = message } }
+                                            val voice = OfflineVoiceGenerator(this@MainActivity)
+                                                .synthesizeBritishEnglish(script.trim(), File(cacheDir, "ivy-clips-voice-track.wav"))
+                                            val completeVideo = OfflineAudioVideoMuxer().mux(
+                                                silentVideo,
+                                                voice,
+                                                File(cacheDir, "ivy-clips-complete.mp4")
+                                            ) { message -> runOnUiThread { status = message } }
+                                            val path = saveVideoToGallery(completeVideo)
+                                            saveStoryboardImageToGallery(topic.trim(), duration, storyboard)
+                                            runOnUiThread {
+                                                savedPath = path
+                                                status = "Complete MP4 with AAC narration saved to Movies → Ivy Clips."
+                                                isProducing = false
+                                            }
+                                        } catch (e: Exception) {
+                                            runOnUiThread {
+                                                status = "Complete offline video failed: " + e.message
+                                                isProducing = false
+                                            }
+                                        }
+                                    }.start()
+                                },
+                                modifier = Modifier.fillMaxWidth().height(52.dp)
+                            ) { Text(if (isProducing) "CREATING COMPLETE VIDEO…" else "CREATE COMPLETE OFFLINE VIDEO (WITH VOICE)") }
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
                                 onClick = {
                                     try {
                                         startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
