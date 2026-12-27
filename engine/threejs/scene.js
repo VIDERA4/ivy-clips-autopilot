@@ -1,174 +1,359 @@
 import * as THREE from "three";
-import { M, clamp, idle, blinkAt, walk, camFromKeys } from "./motion.js";
+import { M, clamp, idle, blinkAt, camFromKeys } from "./motion.js";
+import { createStickman } from "./characters.js";
+import { createPaintMaterials } from "./paint.js";
 
-const PALETTES = {
-  studio:0x3a2c48, city:0x526f91, office:0x74828c, railway:0x526d82,
-  warehouse:0x746052, mountains:0x7893a6, laboratory:0x477783,
-  castle:0x675e7c, street:0x71899a, home:0x9a8574, forest:0x476c55,
-  beach:0x4e8eaa, desert:0xa87952, server_room:0x263d59
+const SKY = {
+  city:0x8ca6b9, street:0x8ca6b9, office:0x9aaeb8, studio:0x353947,
+  home:0xb4a18b, warehouse:0x75838b, forest:0x7fa1a0, mountains:0x91a9bb,
+  railway:0x879eae, laboratory:0x9bb8c4, server_room:0x29394d,
+  beach:0x8ec2d1, desert:0xd8b28a, castle:0x8493a0
 };
-const CHARACTER_COLORS = [0x477fc0,0xd66d37,0x4e927b,0x8964b1,0xc28b3e,0x527f9e,0xb45e68,0x6b7d43];
-const V3_UP = new THREE.Vector3(0,1,0);
-const clamp01 = v => clamp(Number(v)||0);
-const hash = value => [...String(value||"ivy")].reduce((a,c)=>((a*31)+c.charCodeAt(0))>>>0,7);
-const toon = (color) => new THREE.MeshToonMaterial({color});
-const standard = (color,roughness=.82) => new THREE.MeshStandardMaterial({color,roughness});
-const basic = color => new THREE.MeshBasicMaterial({color});
-const sphereGeo = new THREE.SphereGeometry(1,24,18);
+const clamp01 = v => clamp(Number(v) || 0);
+const keyOf = value => String(value || "city").toLowerCase().replaceAll(" ", "_").replaceAll("-", "_");
 
-function outlinedMesh(parent,geometry,material,position=[0,0,0],scale=1,outline=true) {
-  if (outline) {
-    const shell = new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0x17151d,side:THREE.BackSide}));
-    shell.position.set(...position); shell.scale.setScalar(scale*1.055); shell.renderOrder=1;
-    parent.add(shell);
-  }
-  const mesh = new THREE.Mesh(geometry,material);
-  mesh.position.set(...position); mesh.scale.setScalar(scale); mesh.castShadow=true; mesh.receiveShadow=true;
-  mesh.renderOrder=2; parent.add(mesh); return mesh;
+function addBox(parent, w, h, d, material, x, y, z, options = {}) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = options.cast !== false;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
-function makeLimb(parent,length,radius,material) {
-  const pivot=new THREE.Group(); parent.add(pivot);
-  const geometry=new THREE.CapsuleGeometry(radius,Math.max(.05,length-radius*2),5,10);
-  const mesh=outlinedMesh(pivot,geometry,material,[0,-length/2,0],1,true);
-  return {pivot,mesh};
+function addPlane(parent, w, d, material, x, y, z) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, y, z);
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
-function addActor(parentScene,id,index,x,scale=1) {
-  const seed=hash(id), color=CHARACTER_COLORS[seed%CHARACTER_COLORS.length];
-  const root=new THREE.Group(); root.position.set(x,0,0); root.scale.setScalar(scale); parentScene.add(root);
-  const body=toon(color), skin=toon(0xffdfc5), ink=basic(0x17151d);
-  const torso=outlinedMesh(root,new THREE.CapsuleGeometry(.34,.7,6,12),body,[0,1.22,0],1);
-  torso.scale.set(.92,1.12,.62);
-  const headGroup=new THREE.Group(); headGroup.position.set(0,2.12,0); root.add(headGroup);
-  outlinedMesh(headGroup,sphereGeo,skin,[0,0,0],.43);
-  const hairColor=[0x241d25,0x3d2b24,0x181a20,0x67472e][seed%4];
-  const hair=outlinedMesh(headGroup,new THREE.SphereGeometry(.445,20,14),toon(hairColor),[0,.24,-.015],1);
-  hair.scale.set(1,.55,1);
-  const eyes=[];
-  for(const side of [-1,1]){
-    const eye=outlinedMesh(headGroup,new THREE.SphereGeometry(.038,12,10),ink,[side*.145,.035,.393],1,false);
-    eyes.push(eye);
-    const brow=new THREE.Mesh(new THREE.BoxGeometry(.115,.025,.025),ink);
-    brow.position.set(side*.145,.125,.39); brow.rotation.z=side*-.12; headGroup.add(brow);
-  }
-  const mouth=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,6,18,Math.PI),ink);
-  mouth.position.set(0,-.13,.407); headGroup.add(mouth);
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),toon(0xe9bda7));
-  nose.position.set(0,-.035,.42); headGroup.add(nose);
-  const shoulders=[],hips=[],hands=[];
-  for(const side of [-1,1]){
-    const shoulder=new THREE.Group(); shoulder.position.set(side*.31,1.53,0); root.add(shoulder);
-    const arm=makeLimb(shoulder,.62,.095,body);
-    const hand=outlinedMesh(shoulder,new THREE.SphereGeometry(.095,14,10),skin,[0,-.68,.015],1);
-    shoulders.push({pivot:shoulder,limb:arm}); hands.push(hand);
-    const hip=new THREE.Group(); hip.position.set(side*.15,.88,0); root.add(hip);
-    const leg=makeLimb(hip,.76,.105,body);
-    const shoe=outlinedMesh(hip,new THREE.SphereGeometry(.13,14,10),toon(0x25232d),[0,-.77,.07],1);
-    shoe.scale.set(1.25,.62,1.5); hips.push({pivot:hip,limb:leg,shoe});
-  }
-  const badge=outlinedMesh(root,new THREE.SphereGeometry(.055,12,10),toon(0xf2c35d),[.25,1.38,.24],1);
-  return {id,root,headGroup,eyes,mouth,shoulders,hips,hands,badge,seed,index};
+function addCylinder(parent, radiusTop, radiusBottom, height, material, x, y, z, segments = 16) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), material);
+  mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+  return mesh;
 }
-function disposeGroup(group){
-  group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.dispose();}});
-  while(group.children.length)group.remove(group.children[0]);
-}
-function addBox(parent,w,h,d,color,x,y,z,opts={}) {
-  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),opts.toon?toon(color):standard(color));
-  mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
-}
-function addTree(parent,x,z,size=1) {
-  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(size);parent.add(g);
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.25,9),standard(0x604633));trunk.position.y=.62;trunk.castShadow=true;g.add(trunk);
-  const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.1,9),toon(0x497652));crown.position.y=2.15;crown.castShadow=true;g.add(crown);
-}
-function cameraKeys(data) {
-  const shot=String(data.shot_size||"medium").toLowerCase();
-  const framing={extreme_wide:{z:21,y:6.2,fov:48},wide:{z:17,y:4.8,fov:43},full_body:{z:14.5,y:3.8,fov:39},medium:{z:12.7,y:3.3,fov:36},medium_close_up:{z:10.4,y:3.0,fov:34},close_up:{z:8.8,y:2.7,fov:32},insert:{z:7.8,y:2.2,fov:30}};
-  const f=framing[shot]||framing.medium;
-  const move=String(data.camera||"push_in").toLowerCase();
-  const start=[0,f.y,f.z],end=[0,f.y,move==="pull_out"?f.z+3:move==="static"?f.z:f.z-1.7];
-  if(move.includes("left"))end[0]=-1.4;
-  if(move.includes("right"))end[0]=1.4;
-  if(move==="tilt_up")end[1]=f.y+1.1;
-  if(move==="tilt_down")end[1]=f.y-1;
-  return [{f:0,pos:start,look:[0,1.35,0],fov:f.fov},{f:30,pos:end,look:[0,1.5,0],fov:f.fov-1.5}];
-}
-export function createIvyScene(canvas,{width=432,height=768}={}) {
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x252436);
-  scene.fog=new THREE.Fog(0x252436,26,65);
-  const camera=new THREE.PerspectiveCamera(38,width/height,.1,150);
-  camera.position.set(0,4.2,15);camera.lookAt(0,1.4,0);
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
-  renderer.setSize(width,height,false);renderer.setPixelRatio(1);
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
-  const hemi=new THREE.HemisphereLight(0xe1edff,0x403344,1.85);scene.add(hemi);
-  const key=new THREE.DirectionalLight(0xffe0bf,3.2);key.position.set(-6,11,8);key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;scene.add(key);
-  const rim=new THREE.DirectionalLight(0x88bfff,2);rim.position.set(8,6,-7);scene.add(rim);
-  const fill=new THREE.PointLight(0xffbd82,1.05,32);fill.position.set(0,4.5,6);scene.add(fill);
-  let activeId=-1,actors=[],props=[];
-  const environment=new THREE.Group();
-  // Keep the module-level scene references isolated to this renderer instance.
-  const originalScene=scene;
-  return {render(data,index,progress,frame) {
-    if(activeId!==index){
-      actors.forEach(a=>{originalScene.remove(a.root);disposeGroup(a.root);});actors=[];
-      disposeGroup(environment);props=[];
-      const keyName=String(data.environment||data.environment_id||"city").toLowerCase().replaceAll(" ","_");
-      const sky=PALETTES[keyName]||PALETTES.city;
-      originalScene.background=new THREE.Color(sky);
-      const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),standard(0x424650));ground.rotation.x=-Math.PI/2;ground.position.y=-.06;ground.receiveShadow=true;environment.add(ground);
-      const path=new THREE.Mesh(new THREE.PlaneGeometry(13,42),standard(0x77736e));path.rotation.x=-Math.PI/2;path.position.set(0,.006,2);environment.add(path);
-      if(["mountains","castle","forest","beach","desert"].includes(keyName)){
-        for(let i=0;i<9;i++){const h=5+(i*7%8),ridge=new THREE.Mesh(new THREE.ConeGeometry(3.2+(i%2),h,6),standard(i%2?0x526b7c:0x718b8c));ridge.position.set(-22+i*5.5,h/2-1,-13-(i%3)*2);environment.add(ridge);}
-      } else {
-        for(let i=0;i<13;i++){const h=4+(i*7%11),w=1.7+(i%3)*.6,x=-23+i*3.9,z=-13-(i%3)*1.3;addBox(environment,w,h,2.4,i%2?0x3b4b61:0x596779,x,h/2-.1,z);
-          for(let y=1;y<h-.4;y+=1.15){const win=new THREE.Mesh(new THREE.PlaneGeometry(.24,.32),basic(0xf2d39a));win.position.set(x-w*.22,y,z+1.22);environment.add(win);const win2=win.clone();win2.position.x=x+w*.22;environment.add(win2);}
-        }
-      }
-      for(let i=0;i<7;i++)addTree(environment,-13+i*4.2,-3-(i%2)*2,.72+(i%3)*.12);
-      for(const side of [-1,1])addBox(environment,.34,5,.42,0x282a35,side*9,2.45,4.4);
-      const sun=new THREE.Mesh(new THREE.SphereGeometry(1.35,18,14),basic(0xffd49a));sun.position.set(7,9,-17);environment.add(sun);
-      (Array.isArray(data.props)?data.props:[]).forEach((p,i)=>{const g=new THREE.Group();g.position.set((i-(data.props.length-1)/2)*1.3,.55,-1.8);environment.add(g);addBox(g,.72,.72,.72,0xf0b94f,0,0,0,{toon:true});const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),toon(0xffe4aa));cap.position.y=.48;g.add(cap);props.push(g);});
-      originalScene.add(environment);
-      const ids=data.character_ids||(data.character?[data.character]:["ivy"]),positions=data.character_positions||ids.map((_,i)=>ids.length===1?0:(i===0?-.95:.95));
-      actors=ids.map((id,i)=>addActor(originalScene,id,i,Number(positions[i]??0),Number(data.character_scale||1)));
-      activeId=index;
+function addTree(parent, mats, x, z, scale = 1, pine = false) {
+  const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(scale); parent.add(tree);
+  addCylinder(tree, .12, .2, 1.45, mats.wood, 0, .72, 0, 9);
+  if (pine) {
+    for (let i = 0; i < 3; i++) {
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(1.05 - i * .15, 1.65, 9), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x41634b : 0x527653, roughness: .95 }));
+      crown.position.y = 1.45 + i * .72; crown.castShadow = true; tree.add(crown);
     }
-    const p=clamp01(progress),ease=M.smooth(p),move=String(data.camera||"push_in").toLowerCase();
-    const shot=String(data.shot_size||"medium").toLowerCase();
-    const framing={extreme_wide:[6.2,21,48],wide:[4.8,17,43],full_body:[3.8,14.5,39],medium:[3.3,12.7,36],medium_close_up:[3,10.4,34],close_up:[2.7,8.8,32],insert:[2.2,7.8,30]}[shot]||[3.3,12.7,36];
-    const [camY,camZ,fov]=framing;
-    const endX=move.includes("left")?-1.4:move.includes("right")?1.4:0;
-    const endY=camY+(move==="tilt_up"?1:move==="tilt_down"?-1:0);
-    const endZ=move==="pull_out"?camZ+3:move==="static"?camZ:camZ-1.7;
-    const c=camFromKeys([{f:0,pos:[0,camY,camZ],look:[0,1.35,0],fov},{f:30,pos:[endX,endY,endZ],look:[0,1.5,0],fov:fov-1.5}],p*30,{creep:0});
-    camera.position.set(...c.pos);camera.lookAt(...c.look);camera.fov=c.fov;camera.updateProjectionMatrix();
-    actors.forEach((a,i)=>{
-      const motion=idle(frame,a.seed%17+1),phase=frame/30+i*.31,action=String(data.action||"idle").toLowerCase();
-      const walking=action==="walk"||action==="run",speed=action==="run"?1.9:1.05;
-      const stride=walking?Math.sin(phase*6.28*speed):0;
-      a.root.position.y=motion.bob+(walking?Math.abs(stride)*.055:0);
-      a.root.rotation.y=(move==="orbit_left"?-.18:move==="orbit_right"?.18:0)*ease+motion.tilt*.004;
-      a.root.position.x=Number((data.character_positions||[])[i]??(actors.length===1?0:(i===0?-.95:.95)))+(walking?Math.sin(phase*2.4)*.08:0);
-      a.headGroup.rotation.z=motion.headTilt*.006+(action==="react"?Math.sin(p*Math.PI)*-.18:0);
-      const blink=blinkAt(frame,a.seed%13+1)===0?1:.12;
-      a.eyes.forEach(eye=>{eye.scale.y=blink;});
-      const talk=Math.sin(phase*8)*.12;
-      a.mouth.scale.y=action==="talk"||action==="speak"?1+Math.abs(talk):1;
-      a.hips.forEach((leg,j)=>{leg.pivot.rotation.x=walking?Math.sin(phase*6.28*speed+j*Math.PI)*.55:Math.sin(phase*2+j)*.025;});
-      a.shoulders.forEach((arm,j)=>{
-        const sign=j===0?-1:1;
-        let angle=walking?-stride*.62:action==="celebrate"?-1.05:action==="point"?(j===1?-1.05:.18):action==="wave"?(j===1?-1.15:.08):action==="think"?(j===1?-.78:.08):action==="react"?-.8:action==="talk"?-.22:0;
-        if(action==="wave"&&j===1)angle+=Math.sin(frame*.24)*.32;
-        arm.pivot.rotation.z=sign*angle+Math.sin(phase*2+j)*.045;
-        arm.pivot.rotation.x=walking?Math.cos(phase*6.28*speed+j*Math.PI)*.2:0;
-      });
-      a.badge.rotation.y=frame*.025;
-    });
-    props.forEach((o,i)=>{o.rotation.y=frame*.012;o.position.y=.55+Math.sin(frame*.07+i)*.07;});
-    renderer.render(originalScene,camera);
-  }};
+  } else {
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), new THREE.MeshStandardMaterial({ color: 0x557e55, roughness: .95 }));
+    crown.position.y = 2.15; crown.scale.set(1.1, 1.05, 1); crown.castShadow = true; tree.add(crown);
+    for (let i = 0; i < 5; i++) {
+      const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(.48, 1), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x668e5d : 0x496f4b, roughness: 1 }));
+      const a = i * Math.PI * 2 / 5; leaf.position.set(Math.cos(a) * .72, 1.85 + (i % 2) * .45, Math.sin(a) * .72); leaf.castShadow = true; tree.add(leaf);
+    }
+  }
+  return tree;
+}
+function addLamp(parent, mats, x, z) {
+  addCylinder(parent, .045, .065, 4.2, mats.trim, x, 2.1, z, 8);
+  addBox(parent, .55, .16, .28, mats.warmLight, x, 4.2, z);
+}
+function addBuilding(parent, mats, x, z, w, h, d, material, seed = 0) {
+  addBox(parent, w, h, d, material, x, h / 2, z);
+  addBox(parent, w + .12, .18, d + .12, mats.trim, x, h + .08, z);
+  const rows = Math.max(2, Math.floor(h / 1.55));
+  const cols = Math.max(2, Math.floor(w / 1.15));
+  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+    const wx = x - w / 2 + (col + .5) * w / cols;
+    const wy = .85 + row * (h - 1.1) / rows;
+    addBox(parent, Math.min(.55, w / cols * .55), .58, .045, (row + col + seed) % 4 === 0 ? mats.warmLight : mats.darkGlass, wx, wy, z + d / 2 + .035, { cast:false });
+  }
+  addBox(parent, w * .18, 1.35, .06, mats.trim, x, .68, z + d / 2 + .07);
+}
+function createCity(parent, mats) {
+  addPlane(parent, 90, 90, mats.asphalt, 0, -.08, 0);
+  addPlane(parent, 90, 4.5, mats.concrete, 0, -.015, 5.6);
+  addPlane(parent, 90, 4.5, mats.concrete, 0, -.015, -5.6);
+  for (let x = -40; x <= 40; x += 8) addBox(parent, 3.6, .035, .13, mats.warmLight, x, -.005, 0, {cast:false});
+  const facades = [mats.brick, mats.concrete, mats.plaster, mats.metal];
+  for (let i = 0; i < 8; i++) {
+    const x = -28 + i * 8;
+    addBuilding(parent, mats, x, -15 - (i % 2) * 2, 5.6, 8 + (i * 7 % 13), 4.2, facades[i % facades.length], i);
+    addBuilding(parent, mats, x + 2, 17 + (i % 3), 5.1, 7 + (i * 5 % 10), 4, facades[(i + 2) % facades.length], i + 2);
+  }
+  for (const x of [-22, -7, 9, 24]) { addLamp(parent, mats, x, 4.1); addTree(parent, mats, x + 2.2, 7.6, .72, false); }
+  // Parked cars and a busier foreground curb.
+  for (const x of [-12, 12]) {
+    addBox(parent, 3.2, .85, 1.5, x < 0 ? mats.trim : mats.darkGlass, x, .55, 2.7);
+    addBox(parent, 1.8, .45, 1.25, mats.darkGlass, x, 1.15, 2.7);
+    for (const wx of [x - 1, x + 1]) addCylinder(parent, .36, .36, .18, mats.trim, wx, .34, 3.45, 16).rotation.x = Math.PI / 2;
+  }
+}
+function createOffice(parent, mats) {
+  addPlane(parent, 32, 28, mats.wood, 0, 0, 0);
+  addBox(parent, 32, 9, .5, mats.plaster, 0, 4.5, -10);
+  addBox(parent, .5, 9, 20, mats.plaster, -15.8, 4.5, 0);
+  addBox(parent, .5, 9, 20, mats.plaster, 15.8, 4.5, 0);
+  for (let i = 0; i < 4; i++) {
+    const x = -11 + i * 7.3;
+    addBox(parent, 5.9, 4.8, .12, mats.glass, x, 5.1, -9.68, {cast:false});
+    addBox(parent, .12, 5, .18, mats.trim, x, 5.1, -9.55);
+    addBox(parent, 5.9, .12, .18, mats.trim, x, 5.1, -9.55);
+  }
+  for (const x of [-7, 4]) {
+    addBox(parent, 5.8, .28, 2.2, mats.wood, x, 1.45, -1.5);
+    addBox(parent, .18, 1.35, .18, mats.trim, x - 2.4, .72, -1.5);
+    addBox(parent, .18, 1.35, .18, mats.trim, x + 2.4, .72, -1.5);
+    addBox(parent, 1.45, 1.05, .12, mats.darkGlass, x, 2.15, -2.15);
+    addBox(parent, 1.35, .08, .08, mats.coolLight, x, 2.16, -2.07, {cast:false});
+    addBox(parent, .75, .75, .7, mats.trim, x, .8, 1.3);
+    addBox(parent, .78, .12, .75, mats.plaster, x, 1.25, 1.3);
+  }
+  addBox(parent, 3.2, 4.2, .6, mats.wood, 12.5, 2.1, -8.7);
+  for (let y = .9; y < 4; y += 1) addBox(parent, 3.25, .08, .72, mats.trim, 12.5, y, -8.25);
+  for (const x of [-9, 0, 9]) addBox(parent, 4.5, .12, 2.2, mats.warmLight, x, 8.4, -2, {cast:false});
+}
+function createHome(parent, mats) {
+  addPlane(parent, 28, 24, mats.wood, 0, 0, 0);
+  addBox(parent, 28, 8.5, .5, mats.plaster, 0, 4.25, -8);
+  addBox(parent, .5, 8.5, 17, mats.plaster, -14, 4.25, 0);
+  addBox(parent, .5, 8.5, 17, mats.plaster, 14, 4.25, 0);
+  addBox(parent, 5.8, 2.1, 1.15, mats.trim, -5.2, 1.05, -4.2);
+  addBox(parent, 5.5, .85, 1.35, mats.plaster, -5.2, 1.8, -4.05);
+  for (const x of [-7.2, -3.2]) addBox(parent, .22, 1.5, 1.2, mats.warmLight, x, 1.8, -3.95);
+  addBox(parent, 3.4, .28, 2.1, mats.wood, 3.4, .95, -1.7);
+  for (const x of [2.2, 4.6]) addBox(parent, .16, .9, .16, mats.trim, x, .45, -1.7);
+  addBox(parent, 4.2, 3.5, .45, mats.wood, 9.5, 1.75, -7.3);
+  for (let y = .8; y < 3.2; y += .85) addBox(parent, 4.25, .08, .5, mats.trim, 9.5, y, -7.02);
+  addBox(parent, 4.5, 3.5, .15, mats.glass, 4.2, 4.8, -7.68);
+  addBox(parent, .12, 3.6, .22, mats.trim, 4.2, 4.8, -7.5);
+  addBox(parent, 4.5, .12, .22, mats.trim, 4.2, 4.8, -7.5);
+  addCylinder(parent, .12, .12, 2.5, mats.trim, -10, 1.25, 2.8, 10);
+  addBox(parent, 1.6, .12, 1.6, mats.warmLight, -10, 2.55, 2.8);
+}
+function createStudio(parent, mats) {
+  addPlane(parent, 32, 26, mats.concrete, 0, 0, 0);
+  addBox(parent, 32, 9, .45, mats.trim, 0, 4.5, -9);
+  for (let i = 0; i < 9; i++) {
+    const x = -13 + i * 3.25;
+    addBox(parent, 2.5, 5.8, .12, i % 2 ? mats.darkGlass : mats.plaster, x, 3.2, -8.7);
+  }
+  addBox(parent, 11, .35, 5.2, mats.wood, 0, .18, -3.4);
+  for (const x of [-7, 7]) {
+    addCylinder(parent, .09, .12, 5.4, mats.trim, x, 2.7, -2, 10);
+    addBox(parent, 2.6, .18, 1.2, mats.warmLight, x, 5.35, -2);
+  }
+  // Tripod camera and a monitor make this read as a production studio.
+  addCylinder(parent, .16, .2, 1.8, mats.trim, 7, .9, 3.4, 12);
+  for (let i = 0; i < 3; i++) {
+    const leg = addBox(parent, .09, 2.2, .09, mats.trim, 7, .9, 3.4);
+    leg.rotation.z = (i - 1) * .42;
+  }
+  addBox(parent, 1.35, .9, .65, mats.darkGlass, 7, 2.15, 3.4);
+  addBox(parent, 3.2, 1.8, .12, mats.darkGlass, -8, 2.4, -8.65);
+}
+function createWarehouse(parent, mats) {
+  addPlane(parent, 44, 38, mats.concrete, 0, 0, 0);
+  addBox(parent, 44, 11, .5, mats.brick, 0, 5.5, -17);
+  for (const x of [-18, -9, 0, 9, 18]) addBox(parent, .28, 10, .35, mats.metal, x, 5, -16.55);
+  addBox(parent, 9, 7, .35, mats.metal, 0, 3.5, -16.5);
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) {
+    const x = -13 + col * 6.5, z = -8 + row * 7;
+    addBox(parent, 3.2, 2.4, 2.8, row % 2 ? mats.wood : mats.brick, x, 1.2, z);
+    addBox(parent, 3.25, .12, 2.85, mats.trim, x, 2.45, z);
+  }
+  for (const x of [-14, -5, 5, 14]) {
+    addCylinder(parent, .12, .12, 8, mats.metal, x, 4, -13, 10);
+    addBox(parent, 3.5, .12, .18, mats.metal, x, 8, -13);
+  }
+}
+function createForest(parent, mats) {
+  addPlane(parent, 100, 100, mats.grass, 0, -.08, 0);
+  const path = addPlane(parent, 9, 65, mats.sand, 0, -.015, 2); path.rotation.z = -.12;
+  for (let i = 0; i < 34; i++) {
+    const x = -25 + (i * 17 % 51), z = -25 + (i * 23 % 55);
+    if (Math.abs(x) < 5 && z > -15 && z < 18) continue;
+    addTree(parent, mats, x, z, .75 + (i % 4) * .2, i % 3 !== 0);
+  }
+  for (let i = 0; i < 18; i++) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.55 + (i % 4) * .18, 0), mats.concrete);
+    rock.position.set(-23 + (i * 13 % 47), .3, -24 + (i * 19 % 50)); rock.scale.y = .55; rock.castShadow = true; parent.add(rock);
+  }
+  for (let i = 0; i < 7; i++) {
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(13 + i % 3 * 3, 18, 10), mats.grass);
+    hill.position.set(-35 + i * 12, -7, -34 - (i % 2) * 5); hill.scale.y = .65; parent.add(hill);
+  }
+}
+function createMountains(parent, mats) {
+  addPlane(parent, 100, 100, mats.sand, 0, -.08, 0);
+  for (let i = 0; i < 9; i++) {
+    const h = 12 + (i * 7 % 15), x = -36 + i * 9, z = -24 - (i % 3) * 4;
+    const mountain = new THREE.Mesh(new THREE.ConeGeometry(7 + i % 3, h, 7), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x647d8c : 0x8095a1, roughness: 1 }));
+    mountain.position.set(x, h / 2 - .1, z); mountain.castShadow = true; parent.add(mountain);
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(2.6 + i % 2, 4.1, 7), new THREE.MeshStandardMaterial({ color: 0xe4e9e8, roughness: .95 }));
+    snow.position.set(x, h - 1.8, z); parent.add(snow);
+  }
+  for (let i = 0; i < 20; i++) addTree(parent, mats, -24 + (i * 11 % 48), -8 + (i * 7 % 22), .55 + (i % 3) * .18, true);
+}
+function createRailway(parent, mats) {
+  addPlane(parent, 70, 38, mats.concrete, 0, -.08, 0);
+  addPlane(parent, 70, 6, mats.asphalt, 0, -.015, 1.2);
+  for (let x = -30; x <= 30; x += 1.4) addBox(parent, .24, .16, 5.6, mats.wood, x, .04, 1.2);
+  for (const z of [-1.1, 3.5]) addBox(parent, 70, .22, .18, mats.metal, 0, .16, z);
+  addBox(parent, 70, .22, .18, mats.trim, 0, .1, -6);
+  addBox(parent, 70, .3, 3.8, mats.wood, 0, .15, -9);
+  for (const x of [-22, -11, 0, 11, 22]) addCylinder(parent, .12, .12, 7, mats.trim, x, 3.5, -10.5, 10);
+  addBox(parent, 70, .25, 1.1, mats.metal, 0, 7, -10.5);
+  addBox(parent, 4.2, 2.2, 1.6, mats.darkGlass, 0, 1.4, -13.5);
+}
+function createLab(parent, mats) {
+  addPlane(parent, 34, 30, mats.tile, 0, 0, 0);
+  addBox(parent, 34, 9, .5, mats.plaster, 0, 4.5, -11);
+  for (let i = 0; i < 5; i++) addBox(parent, 5.8, 4.7, .12, mats.glass, -12 + i * 6, 5, -10.7, {cast:false});
+  for (const x of [-8, 2, 11]) {
+    addBox(parent, 5.2, .22, 2.4, mats.trim, x, 1.35, -2);
+    for (const dx of [-2.2, 2.2]) addBox(parent, .14, 1.25, .14, mats.metal, x + dx, .65, -2);
+    for (let i = 0; i < 3; i++) addCylinder(parent, .15, .2, .9, mats.glass, x - .8 + i * .8, 1.9, -2, 12);
+  }
+  for (const x of [-13, 0, 13]) addBox(parent, 4.2, .16, 2.4, mats.warmLight, x, 8.5, -2, {cast:false});
+}
+function createServerRoom(parent, mats) {
+  addPlane(parent, 36, 32, mats.tile, 0, 0, 0);
+  addBox(parent, 36, 10, .5, mats.trim, 0, 5, -12);
+  for (let row = 0; row < 2; row++) for (let col = 0; col < 6; col++) {
+    const x = -14 + col * 5.5, z = -7 + row * 5;
+    addBox(parent, 3.6, 7.4, 2.5, mats.metal, x, 3.7, z);
+    for (let y = .7; y < 7; y += .85) {
+      addBox(parent, 3.15, .48, .07, mats.darkGlass, x, y, z + 1.3, {cast:false});
+      for (let led = 0; led < 5; led++) addBox(parent, .07, .07, .05, led % 2 ? mats.coolLight : mats.warmLight, x - 1.3 + led * .52, y, z + 1.36, {cast:false});
+    }
+  }
+}
+function createBeach(parent, mats) {
+  addPlane(parent, 100, 100, mats.sand, 0, -.08, 0);
+  const water = addPlane(parent, 90, 28, mats.glass, 0, -.02, -27);
+  water.material = new THREE.MeshStandardMaterial({ color: 0x3c8fa9, roughness: .22, metalness: .08 });
+  for (let i = 0; i < 6; i++) addBox(parent, 90, .05, .25, mats.warmLight, 0, .01, -9 - i * 2.6, {cast:false});
+  for (let i = 0; i < 6; i++) addTree(parent, mats, -24 + i * 9, 12 + (i % 2) * 4, .85, false);
+}
+function createDesert(parent, mats) {
+  addPlane(parent, 100, 100, mats.sand, 0, -.08, 0);
+  for (let i = 0; i < 14; i++) {
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(12 + i % 4 * 2, 18, 10), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xc39b6a : 0xd4b17e, roughness: 1 }));
+    dune.position.set(-38 + i * 6, -8, -22 - (i % 3) * 7); dune.scale.y = .65; parent.add(dune);
+  }
+  for (const x of [-14, 0, 14]) {
+    addCylinder(parent, .18, .22, 2.8, mats.wood, x, 1.4, 3, 8);
+    addCylinder(parent, .1, .1, 1.1, mats.grass, x, 2.8, 3, 8);
+  }
+}
+function createCastle(parent, mats) {
+  addPlane(parent, 70, 60, mats.grass, 0, -.08, 0);
+  addBox(parent, 18, 9, 2.5, mats.concrete, 0, 4.5, -12);
+  for (const x of [-8, 8]) {
+    addCylinder(parent, 2.2, 2.4, 13, mats.concrete, x, 6.5, -12, 12);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x654d43, roughness: .9 }));
+    roof.position.set(x, 14.5, -12); parent.add(roof);
+  }
+  addBox(parent, 3.4, 5.6, .3, mats.wood, 0, 2.8, -10.6);
+  for (let i = 0; i < 9; i++) addTree(parent, mats, -27 + i * 6.8, 12 + (i % 2) * 5, .7, true);
+}
+function buildEnvironment(scene, key, mats) {
+  const group = new THREE.Group(); group.name = "ivy-environment-" + key;
+  const sky = SKY[key] || SKY.city;
+  scene.background = new THREE.Color(sky);
+  scene.fog = new THREE.Fog(sky, key === "server_room" || key === "studio" ? 35 : 45, key === "forest" || key === "mountains" ? 100 : 82);
+  if (key === "office") createOffice(group, mats);
+  else if (key === "studio") createStudio(group, mats);
+  else if (key === "home") createHome(group, mats);
+  else if (key === "warehouse") createWarehouse(group, mats);
+  else if (key === "forest") createForest(group, mats);
+  else if (key === "mountains") createMountains(group, mats);
+  else if (key === "railway") createRailway(group, mats);
+  else if (key === "laboratory") createLab(group, mats);
+  else if (key === "server_room") createServerRoom(group, mats);
+  else if (key === "beach") createBeach(group, mats);
+  else if (key === "desert") createDesert(group, mats);
+  else if (key === "castle") createCastle(group, mats);
+  else createCity(group, mats);
+  scene.add(group);
+  return group;
+}
+function cameraFrame(data, progress) {
+  const shot = keyOf(data.shot_size || "medium");
+  const framing = {
+    extreme_wide:[6.4,22,48], wide:[5.0,18,44], full_body:[4.0,15.5,40],
+    medium:[3.4,13.2,37], medium_close_up:[3.0,10.8,34], close_up:[2.8,9.2,32], insert:[2.3,8.1,30]
+  }[shot] || [3.4,13.2,37];
+  const [y,z,fov] = framing;
+  const move = keyOf(data.camera || "push_in");
+  const endX = move.includes("left") ? -1.6 : move.includes("right") ? 1.6 : 0;
+  const endY = y + (move === "tilt_up" ? 1.1 : move === "tilt_down" ? -1 : 0);
+  const endZ = move === "pull_out" ? z + 3.2 : move === "static" ? z : z - 1.8;
+  return camFromKeys([
+    {f:0,pos:[0,y,z],look:[0,1.55,0],fov},
+    {f:30,pos:[endX,endY,endZ],look:[0,1.62,0],fov:fov-1.5}
+  ], clamp01(progress) * 30, {creep:0});
+}
+function clearEnvironment(group) {
+  if (!group) return;
+  group.traverse(object => { if (object.geometry) object.geometry.dispose(); });
+  group.parent?.remove(group);
+}
+
+export function createIvyScene(canvas, {width=432,height=768}={}) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(SKY.city);
+  const camera = new THREE.PerspectiveCamera(37, width / height, .1, 180);
+  camera.position.set(0, 3.4, 13.2); camera.lookAt(0, 1.55, 0);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, preserveDrawingBuffer:true});
+  renderer.setSize(width, height, false);
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const hemi = new THREE.HemisphereLight(0xdceaff, 0x51463b, 1.55); scene.add(hemi);
+  const keyLight = new THREE.DirectionalLight(0xffe2c2, 3.0);
+  keyLight.position.set(-7, 12, 8); keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.left = -24; keyLight.shadow.camera.right = 24;
+  keyLight.shadow.camera.top = 22; keyLight.shadow.camera.bottom = -22;
+  keyLight.shadow.bias = -.0005; scene.add(keyLight);
+  const rim = new THREE.DirectionalLight(0x9dcfff, 1.7); rim.position.set(8, 7, -8); scene.add(rim);
+  const fill = new THREE.PointLight(0xffc58d, .8, 40); fill.position.set(0, 6, 7); scene.add(fill);
+
+  const mats = createPaintMaterials();
+  let activeIndex = -1, environment = null, actors = [];
+  return {
+    render(data, index, progress, frame) {
+      if (activeIndex !== index) {
+        actors.forEach(actor => { scene.remove(actor.root); actor.dispose(); });
+        actors = [];
+        clearEnvironment(environment);
+        const env = keyOf(data.environment || data.environment_id || "city");
+        environment = buildEnvironment(scene, env, mats);
+        const ids = Array.isArray(data.character_ids) && data.character_ids.length
+          ? data.character_ids
+          : [data.character || "ivy"];
+        const positions = Array.isArray(data.character_positions) ? data.character_positions : [];
+        actors = ids.map((id, i) => createStickman(THREE, scene, id, Number(positions[i] ?? (ids.length === 1 ? 0 : i === 0 ? -.95 : .95)), Number(data.character_scale || 1)));
+        activeIndex = index;
+      }
+
+      const move = keyOf(data.camera || "push_in");
+      const c = cameraFrame(data, progress);
+      camera.position.set(...c.pos); camera.lookAt(...c.look);
+      camera.fov = c.fov; camera.updateProjectionMatrix();
+
+      const action = keyOf(data.action || "talk");
+      const expression = keyOf(data.expression || (action === "celebrate" ? "happy" : action === "react" ? "surprised" : action === "think" ? "worried" : "neutral"));
+      actors.forEach((actor, i) => actor.update(frame + i * 7, action, expression, progress));
+
+      // A subtle moving key-light gives the shot life without changing the narration timeline.
+      const pulse = Math.sin(frame * .018) * .06;
+      keyLight.position.x = -7 + pulse;
+      fill.intensity = .78 + Math.sin(frame * .035) * .05;
+      renderer.render(scene, camera);
+    }
+  };
 }
