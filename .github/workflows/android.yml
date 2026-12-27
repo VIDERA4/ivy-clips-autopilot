@@ -18,6 +18,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Bundle offline Three.js assets into Android app
+        run: |
+          cd engine/threejs
+          npm install --no-audit --no-fund
+          cd ../..
+          mkdir -p app/src/main/assets/ivy-engine/node_modules/three/build
+          cp engine/threejs/{renderer.js,scene.js,motion.js,characters.js,paint.js} app/src/main/assets/ivy-engine/
+          cp engine/threejs/node_modules/three/build/three.module.js app/src/main/assets/ivy-engine/node_modules/three/build/
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle assembleDebug
