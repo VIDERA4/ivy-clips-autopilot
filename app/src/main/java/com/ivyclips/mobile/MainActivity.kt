@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,29 +38,6 @@ private val Lime = Color(0xFFB7F36B)
 private val Muted = Color(0xFF9AA5B8)
 
 class MainActivity : ComponentActivity() {
-    private var referenceUploadCallback: ((String) -> Unit)? = null
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 4104 || resultCode != RESULT_OK) return
-        val uri = data?.data ?: return
-        val workflow = VideoWorkflow(this)
-        val token = workflow.loadToken()
-        if (token.isBlank()) return
-        val mime = contentResolver.getType(uri) ?: "image/jpeg"
-        Thread {
-            try {
-                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IllegalStateException("Could not read the selected image.")
-                val path = workflow.uploadReferenceImage(bytes, mime, token) { }
-                getSharedPreferences("ivy_v4", MODE_PRIVATE).edit()
-                    .putString("reference_image_path", path).apply()
-                runOnUiThread { referenceUploadCallback?.invoke(path) }
-            } catch (error: Exception) {
-                runOnUiThread { referenceUploadCallback?.invoke("ERROR: " + error.message) }
-            }
-        }.start()
-    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { IvyClipsApp() }
@@ -145,6 +121,33 @@ class MainActivity : ComponentActivity() {
             throw error
         }
         return "Music/Ivy Clips/$name"
+    }
+
+    private fun saveVideoToGallery(videoFile: File): String {
+        val name = "Ivy_Clips_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4"
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, name)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Ivy Clips")
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+        }
+        val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("Gallery could not create the MP4 entry.")
+        try {
+            contentResolver.openOutputStream(uri)?.use { output ->
+                videoFile.inputStream().use { it.copyTo(output) }
+            } ?: throw IllegalStateException("Could not open the Gallery video stream.")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val ready = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+                contentResolver.update(uri, ready, null, null)
+            }
+        } catch (error: Exception) {
+            contentResolver.delete(uri, null, null)
+            throw error
+        }
+        return "Movies/Ivy Clips/$name"
     }
 
     /**
@@ -261,8 +264,6 @@ class MainActivity : ComponentActivity() {
     private fun IvyClipsApp() {
         var topic by remember { mutableStateOf("") }
         var script by remember { mutableStateOf("") }
-        val workflow = remember { VideoWorkflow(this@MainActivity) }
-        var githubToken by remember { mutableStateOf(workflow.loadToken()) }
         var isProducing by remember { mutableStateOf(false) }
         var isVoiceoverProducing by remember { mutableStateOf(false) }
         var duration by remember { mutableIntStateOf(60) }
@@ -290,8 +291,8 @@ class MainActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("IVY CLIPS V4", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
-                            Text("V4 REFERENCE-DRIVEN VIDEO STUDIO", color = Muted, fontSize = 10.sp)
+                            Text("IVY CLIPS V5 OFFLINE", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 19.sp)
+                            Text("ON-DEVICE 3D VIDEO STUDIO", color = Muted, fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.height(30.dp))
@@ -315,23 +316,8 @@ class MainActivity : ComponentActivity() {
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
                             Spacer(Modifier.height(18.dp))
-                            Text("ONE-TIME GITHUB CONNECTION", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(value = githubToken, onValueChange = { githubToken = it }, modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("GitHub fine-grained token") }, visualTransformation = PasswordVisualTransformation(), singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Lime, unfocusedBorderColor = Color(0xFF465066)))
-                            Text("One-time setup: grant Actions read/write and Contents read/write (needed to upload your reference image). The token is encrypted on this phone.", color = Muted, fontSize = 10.sp)
-                            OutlinedButton(onClick = {
-                                val cleanToken = githubToken.trim()
-                                if (cleanToken.startsWith("github_pat_") || cleanToken.startsWith("ghp_")) {
-                                    try {
-                                        workflow.saveToken(cleanToken)
-                                        githubToken = cleanToken
-                                        status = if (workflow.loadToken() == cleanToken) "GitHub connection saved securely." else "Token save could not be verified. Please try again."
-                                    } catch (e: Exception) { status = "Could not save token: " + (e.message ?: "secure storage error") }
-                                } else status = "Paste a valid GitHub fine-grained token (starts with github_pat_) first."
-                            }, modifier = Modifier.fillMaxWidth()) { Text("SAVE GITHUB CONNECTION") }
+                            Text("OFFLINE VIDEO ENGINE", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                            Text("Rendering runs on this phone. No GitHub token or internet connection is needed.", color = Muted, fontSize = 10.sp)
                             Spacer(Modifier.height(18.dp))
                             Text("VIDEO LENGTH", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Spacer(Modifier.height(10.dp))
@@ -349,18 +335,6 @@ class MainActivity : ComponentActivity() {
                             }
                             Text("Reference Look applies the V4 colour palette, bean-head characters, cinematic scenes and camera motion to the rendered MP4.", color = Muted, fontSize = 10.sp)
                             Spacer(Modifier.height(10.dp))
-                            OutlinedButton(
-                                enabled = !isProducing && workflow.loadToken().isNotBlank(),
-                                onClick = {
-                                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                                        addCategory(Intent.CATEGORY_OPENABLE)
-                                        type = "image/*"
-                                    }
-                                    startActivityForResult(picker, 4104)
-                                },
-                                modifier = Modifier.fillMaxWidth().height(46.dp)
-                            ) { Text("PICK & UPLOAD VISUAL REFERENCE") }
-                            Spacer(Modifier.height(12.dp))
                             Text("LEAD CHARACTER", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -386,11 +360,6 @@ class MainActivity : ComponentActivity() {
                                     FilterChip(selected = cameraPreset == item.first, onClick = { cameraPreset = item.first }, label = { Text(item.second) })
                                 }
                             }
-                            Text(
-                                if (referenceImagePath.isBlank()) "Using the built-in Ivy Clips V4 reference profile."
-                                else if (referenceImagePath.startsWith("ERROR:")) referenceImagePath else "Active reference: $referenceImagePath",
-                                color = Muted, fontSize = 10.sp
-                            )
                             Spacer(Modifier.height(12.dp))
                             OutlinedButton(
                                 enabled = !isProducing && topic.isNotBlank() && script.isNotBlank(),
@@ -444,33 +413,80 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().height(48.dp)
                             ) { Text(if (isVoiceoverProducing) "GENERATING OFFLINE VOICE…" else "GENERATE OFFLINE VOICE-OVER") }
                             Spacer(Modifier.height(12.dp))
-                            Button(enabled = !isProducing && !isVoiceoverProducing, onClick = {
-                                val savedToken = workflow.loadToken()
-                                if (topic.isBlank()) status = "Enter a video topic first."
-                                else if (script.isBlank()) status = "Paste your complete voice-over script first."
-                                else if (savedToken.isBlank()) status = "Save your one-time GitHub connection first."
-                                else {
-                                    isProducing = true
-                                    status = "Starting complete video production…"
-                                    Thread {
-                                        try {
-                                            val output = workflow.create(topic.trim(), script.trim(), duration, savedToken, styleProfile, referenceImagePath, leadCharacter, cameraPreset) { message ->
-                                                runOnUiThread { status = message }
+                            Button(
+                                enabled = !isProducing && !isVoiceoverProducing && topic.isNotBlank() && script.isNotBlank(),
+                                onClick = {
+                                    if (topic.isBlank()) status = "Enter a video topic first."
+                                    else if (script.isBlank()) status = "Paste your narration script first."
+                                    else {
+                                        isProducing = true
+                                        status = "Preparing your offline storyboard and British-English voice-over…"
+                                        Thread {
+                                            try {
+                                                val storyboardFile = buildOfflineStoryboard(topic.trim(), script.trim(), duration, styleProfile, leadCharacter, cameraPreset)
+                                                val audioFile = OfflineVoiceGenerator(this@MainActivity)
+                                                    .synthesizeBritishEnglish(script.trim(), File(cacheDir, "ivy-offline-voiceover.wav"))
+                                                val framesDir = File(cacheDir, "ivy-rendered-frames")
+                                                framesDir.deleteRecursively()
+                                                runOnUiThread {
+                                                    try {
+                                                        lateinit var renderer: OfflineThreeJsRenderer
+                                                        renderer = OfflineThreeJsRenderer(
+                                                            this@MainActivity,
+                                                            onProgress = { message -> status = message },
+                                                            onComplete = { result ->
+                                                                renderer.close()
+                                                                if (result.isFailure) {
+                                                                    status = "Offline 3D rendering failed: " + (result.exceptionOrNull()?.message ?: "Unknown renderer error")
+                                                                    isProducing = false
+                                                                } else {
+                                                                    status = "3D frames captured. Encoding MP4 and synchronising voice-over…"
+                                                                    Thread {
+                                                                        try {
+                                                                            val mp4 = File(cacheDir, "ivy-clips-final.mp4")
+                                                                            OfflineMp4Encoder().encode(
+                                                                                framesDir, audioFile, mp4,
+                                                                                OfflineThreeJsRenderer.FPS,
+                                                                                OfflineThreeJsRenderer.WIDTH,
+                                                                                OfflineThreeJsRenderer.HEIGHT
+                                                                            ) { message -> runOnUiThread { status = message } }
+                                                                            val galleryPath = saveVideoToGallery(mp4)
+                                                                            saveStoryboardImageToGallery(topic.trim(), duration, storyboardFile)
+                                                                            runOnUiThread {
+                                                                                savedPath = galleryPath
+                                                                                status = "Offline MP4 saved to Movies → Ivy Clips. Voice-over and video are combined."
+                                                                                isProducing = false
+                                                                            }
+                                                                        } catch (error: Exception) {
+                                                                            runOnUiThread {
+                                                                                status = "Offline MP4 encoding failed: " + (error.message ?: "Unknown error")
+                                                                                isProducing = false
+                                                                            }
+                                                                        }
+                                                                    }.start()
+                                                                }
+                                                            }
+                                                        )
+                                                        renderer.start(JSONObject(storyboardFile.readText()), duration, framesDir)
+                                                    } catch (error: Exception) {
+                                                        status = "Could not start offline renderer: " + (error.message ?: "Unknown error")
+                                                        isProducing = false
+                                                    }
+                                                }
+                                            } catch (error: Exception) {
+                                                runOnUiThread {
+                                                    status = "Offline preparation failed: " + (error.message ?: "Unknown error")
+                                                    isProducing = false
+                                                }
                                             }
-                                            output.storyboardJson?.let { saveStoryboardImageToGallery(topic.trim(), duration, it) }
-                                            runOnUiThread {
-                                                savedPath = output.galleryVideoPath
-                                                status = "Finished MP4 saved to Gallery → Movies → Ivy Clips. Storyboard saved to Pictures → Ivy Clips."
-                                                isProducing = false
-                                            }
-                                        } catch (e: Exception) {
-                                            runOnUiThread { status = "Production stopped: " + e.message; isProducing = false }
-                                        }
-                                    }.start()
-                                }
-                            }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(15.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)) {
-                                Text(if (isProducing) "CREATING YOUR VIDEO…" else "CREATE COMPLETE VIDEO", fontWeight = FontWeight.ExtraBold)
+                                        }.start()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(54.dp),
+                                shape = RoundedCornerShape(15.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)
+                            ) {
+                                Text(if (isProducing) "CREATING OFFLINE VIDEO…" else "CREATE COMPLETE VIDEO", fontWeight = FontWeight.ExtraBold)
                             }
                         }
                     }
@@ -502,7 +518,7 @@ class MainActivity : ComponentActivity() {
                         "Camera and animation presets" to "Push, pull, tracking, orbit, pan, tilt and expressive character actions",
                         "Synthetic voice-over and MP4" to "Generated and saved automatically",
                         "Offline British-English voice-over" to "Uses an installed offline Android voice; refuses network-required voices",
-                        "Video renderer" to "V4 reference-driven MP4 generation through GitHub Actions"
+                        "Video renderer" to "Local Three.js frames encoded to AVC MP4 with AAC narration"
                     ).forEach { item ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("✦", color = Lime, fontSize = 18.sp)
