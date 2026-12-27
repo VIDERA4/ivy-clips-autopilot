@@ -31,7 +31,25 @@ class OfflineThreeJsRenderer(
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private val assetLoader = WebViewAssetLoader.Builder()
-        .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(appContext))
+        .addPathHandler("/assets/", object : WebViewAssetLoader.PathHandler {
+            override fun handle(path: String): WebResourceResponse? {
+                // Android's default MIME lookup can label bundled .js files as
+                // text/plain on some devices. Chromium refuses those as ES modules.
+                if (path.startsWith("/") || path.split("/").any { it == ".." }) return null
+                val mime = when {
+                    path.endsWith(".js", ignoreCase = true) -> "text/javascript"
+                    path.endsWith(".html", ignoreCase = true) -> "text/html"
+                    path.endsWith(".css", ignoreCase = true) -> "text/css"
+                    path.endsWith(".json", ignoreCase = true) -> "application/json"
+                    else -> return WebViewAssetLoader.AssetsPathHandler(appContext).handle(path)
+                }
+                return try {
+                    WebResourceResponse(mime, "UTF-8", appContext.assets.open(path))
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        })
         .build()
     private val webView = WebView(context)
     private var scenes = JSONArray()
