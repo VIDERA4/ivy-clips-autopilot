@@ -40,7 +40,11 @@ class OfflineThreeJsRenderer(
                 val assetPath = path.trimStart('/')
                 if (assetPath.isBlank() || assetPath.split('/').any { it == ".." }) return null
                 val mime = when {
-                    assetPath.endsWith(".js", ignoreCase = true) -> "application/javascript"
+                    // Use the JavaScript MIME essence accepted by Chromium's ES-module
+                    // loader. Keep module responses explicit rather than relying on
+                    // platform MIME inference, which differs across Android WebView builds.
+                    assetPath.endsWith(".js", ignoreCase = true) -> "text/javascript"
+                    assetPath.endsWith(".mjs", ignoreCase = true) -> "text/javascript"
                     assetPath.endsWith(".html", ignoreCase = true) -> "text/html"
                     assetPath.endsWith(".css", ignoreCase = true) -> "text/css"
                     assetPath.endsWith(".json", ignoreCase = true) -> "application/json"
@@ -48,9 +52,26 @@ class OfflineThreeJsRenderer(
                         ?: return null
                 }
                 return try {
-                    WebResourceResponse(mime, "UTF-8", appContext.assets.open(assetPath))
+                    val headers = mapOf(
+                        "Access-Control-Allow-Origin" to "https://appassets.androidplatform.net",
+                        "Access-Control-Allow-Methods" to "GET, OPTIONS",
+                        "Access-Control-Allow-Headers" to "*",
+                        "Cache-Control" to "no-store"
+                    )
+                    WebResourceResponse(
+                        mime,
+                        "UTF-8",
+                        200,
+                        "OK",
+                        headers,
+                        appContext.assets.open(assetPath)
+                    )
                 } catch (error: Exception) {
-                    android.util.Log.e("IvyOfflineRenderer", "Missing bundled asset: $assetPath", error)
+                    android.util.Log.e(
+                        "IvyOfflineRenderer",
+                        "Missing bundled asset: $assetPath (requested from appassets.androidplatform.net)",
+                        error
+                    )
                     null
                 }
             }
