@@ -10,6 +10,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.webkit.ConsoleMessage
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONArray
 import org.json.JSONObject
@@ -71,9 +73,25 @@ class OfflineThreeJsRenderer(
         webView.settings.domStorageEnabled = false
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = false
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                android.util.Log.e("IvyOfflineRenderer", "JS console ${message.message()} at ${message.sourceId()}:${message.lineNumber()}")
+                return true
+            }
+        }
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                return assetLoader.shouldInterceptRequest(request.url)
+                val response = assetLoader.shouldInterceptRequest(request.url)
+                android.util.Log.e("IvyOfflineRenderer", "Asset request ${request.url} -> ${response?.mimeType ?: "NOT FOUND"}")
+                return response
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                android.util.Log.e("IvyOfflineRenderer", "HTTP asset error ${response.statusCode} for ${request.url}")
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                android.util.Log.e("IvyOfflineRenderer", "WebView load error ${error.errorCode} ${error.description} for ${request.url}")
             }
 
             override fun onPageFinished(view: WebView, url: String) {
